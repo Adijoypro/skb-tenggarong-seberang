@@ -19,16 +19,22 @@ import { SEED_DATA } from './seed';
 
 let cachedAdminClient: SupabaseClient | null = null;
 
+function readEnv(name: string): string {
+  const fromImport = (import.meta.env as Record<string, string | undefined>)[name];
+  const fromProcess = process.env[name];
+  return (fromProcess || fromImport || '').trim();
+}
+
 export function isSupabaseConfigured(): boolean {
-  const url = import.meta.env.PUBLIC_SUPABASE_URL || process.env.PUBLIC_SUPABASE_URL;
-  const serviceKey = import.meta.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = readEnv('PUBLIC_SUPABASE_URL');
+  const serviceKey = readEnv('SUPABASE_SERVICE_ROLE_KEY');
   return Boolean(url && serviceKey);
 }
 
 export function getSupabaseAdmin(): SupabaseClient {
   if (cachedAdminClient) return cachedAdminClient;
-  const url = import.meta.env.PUBLIC_SUPABASE_URL || process.env.PUBLIC_SUPABASE_URL || '';
-  const key = import.meta.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  const url = readEnv('PUBLIC_SUPABASE_URL');
+  const key = readEnv('SUPABASE_SERVICE_ROLE_KEY');
   cachedAdminClient = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -36,8 +42,8 @@ export function getSupabaseAdmin(): SupabaseClient {
 }
 
 export function getSupabaseAnon(): SupabaseClient {
-  const url = import.meta.env.PUBLIC_SUPABASE_URL || process.env.PUBLIC_SUPABASE_URL || '';
-  const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || process.env.PUBLIC_SUPABASE_ANON_KEY || '';
+  const url = readEnv('PUBLIC_SUPABASE_URL');
+  const key = readEnv('PUBLIC_SUPABASE_ANON_KEY') || readEnv('SUPABASE_SERVICE_ROLE_KEY');
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });

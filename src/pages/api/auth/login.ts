@@ -26,15 +26,15 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
       return errorResponse(parsed.error.issues[0]?.message || 'Input login tidak valid.', 400);
     }
 
-    const session = await authenticateAdmin(parsed.data.email, parsed.data.password);
-    if (!session) {
+    const result = await authenticateAdmin(parsed.data.email, parsed.data.password);
+    if (!result.ok) {
       recordLoginFailure(clientKey);
-      return errorResponse('Email/username atau password tidak sesuai.', 401);
+      return errorResponse(result.error, 401);
     }
 
     clearLoginFailures(clientKey);
-    setAdminSessionCookie(cookies, session);
-    return jsonResponse({ ok: true, user: session });
+    setAdminSessionCookie(cookies, result.session);
+    return jsonResponse({ ok: true, user: result.session });
   } catch {
     return errorResponse('Gagal memproses permintaan login.', 400);
   }

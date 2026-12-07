@@ -14,10 +14,10 @@ export interface AdminSession {
 
 function getSessionSecret(): string {
   return (
-    import.meta.env.AUTH_SESSION_SECRET ||
     process.env.AUTH_SESSION_SECRET ||
+    import.meta.env.AUTH_SESSION_SECRET ||
     'skb-local-dev-secret-change-me-before-production-2026'
-  );
+  ).trim();
 }
 
 function signPayload(payloadB64: string): string {
@@ -111,36 +111,47 @@ function safeEqualString(a: string, b: string): boolean {
   return crypto.timingSafeEqual(hashA, hashB);
 }
 
+export type AuthResult =
+  | { ok: true; session: Omit<AdminSession, 'exp'> }
+  | { ok: false; error: string };
+
 export async function authenticateAdmin(
   emailInput: string,
   passwordInput: string,
-): Promise<Omit<AdminSession, 'exp'> | null> {
+): Promise<AuthResult> {
   if (isSupabaseConfigured()) {
-    const anonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || process.env.PUBLIC_SUPABASE_ANON_KEY;
-    if (anonKey) {
-      const sb = getSupabaseAnon();
-      const { data, error } = await sb.auth.signInWithPassword({
-        email: emailInput,
-        password: passwordInput,
-      });
-      if (!error && data.user?.email) {
-        return {
+    const sb = getSupabaseAnon();
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: emailInput.trim(),
+      password: passwordInput,
+    });
+    if (!error && data.user?.email) {
+      return {
+        ok: true,
+        session: {
           email: data.user.email,
           name: (data.user.user_metadata?.full_name as string) || 'Admin SKB',
           role: 'superadmin',
-        };
-      }
-      return null;
+        },
+      };
     }
+    const msg = error?.message || '';
+    if (/email not confirmed/i.test(msg)) {
+      return { ok: false, error: 'Akun email belum dikonfirmasi di Supabase Auth (centang Auto Confirm User).' };
+    }
+    if (/invalid api key/i.test(msg)) {
+      return { ok: false, error: 'Konfigurasi PUBLIC_SUPABASE_ANON_KEY di server tidak valid.' };
+    }
+    return { ok: false, error: 'Email atau password tidak sesuai dengan akun di Supabase Auth.' };
   }
 
   // Local / env-backed secure check
   const defaultEmail =
-    import.meta.env.ADMIN_DEFAULT_EMAIL ||
     process.env.ADMIN_DEFAULT_EMAIL ||
+    import.meta.env.ADMIN_DEFAULT_EMAIL ||
     'admin@skbtenggarongseberang.sch.id';
   const defaultPass =
-    import.meta.env.ADMIN_DEFAULT_PASSWORD || process.env.ADMIN_DEFAULT_PASSWORD || 'SkbAdmin#2026';
+    process.env.ADMIN_DEFAULT_PASSWORD || import.meta.env.ADMIN_DEFAULT_PASSWORD || 'SkbAdmin#2026';
 
   const normalizedInput = emailInput.trim().toLowerCase();
   const matchesEmail =
@@ -150,10 +161,13 @@ export async function authenticateAdmin(
 
   if (matchesEmail && matchesPassword) {
     return {
-      email: defaultEmail,
-      name: 'Administrator SKB',
-      role: 'superadmin',
+      ok: true,
+      session: {
+        email: defaultEmail,
+        name: 'Administrator SKB',
+        role: 'superadmin',
+      },
     };
   }
-  return null;
+  return { ok: false, error: 'Email/username atau password tidak sesuai.' };
 }

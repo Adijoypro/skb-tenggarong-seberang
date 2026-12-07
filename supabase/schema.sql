@@ -191,6 +191,24 @@ create index if not exists idx_ppdb_nik on public.ppdb_registrations(nik);
 create index if not exists idx_students_nis on public.students(nis);
 
 -- ============================================================
+-- HAK AKSES SCHEMA & TABEL (Wajib untuk Supabase PostgreSQL terbaru)
+-- ============================================================
+grant usage on schema public to anon, authenticated, service_role;
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
+grant select on
+  public.site_settings,
+  public.programs,
+  public.news_posts,
+  public.gallery_items,
+  public.instructors,
+  public.calendar_events,
+  public.faq_items
+to anon, authenticated;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
+
+-- ============================================================
 -- STORAGE BUCKET UNTUK UPLOAD FOTO ADMIN (Galeri, Berita, Program, Pamong)
 -- ============================================================
 insert into storage.buckets (id, name, public)
