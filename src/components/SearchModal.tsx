@@ -56,9 +56,9 @@ export default function SearchModal({ items }: SearchModalProps) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Cari informasi (Ctrl+K)"
-        className="skb-nav-control inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface-subtle px-3.5 text-xs font-semibold text-ink-secondary hover:border-accent hover:text-ink transition-colors cursor-pointer"
+        className="skb-nav-control inline-flex h-9 w-9 sm:h-10 sm:w-auto items-center justify-center gap-2 rounded-full border border-line bg-surface-subtle p-0 sm:px-3.5 text-xs font-semibold text-ink-secondary hover:border-accent hover:text-ink transition-colors cursor-pointer"
       >
-        <Search className="skb-nav-control-icon h-3.5 w-3.5 text-accent-soft-ink" />
+        <Search className="skb-nav-control-icon h-4 w-4 sm:h-3.5 sm:w-3.5 text-accent-soft-ink" />
         <span className="hidden lg:inline">Cari...</span>
         <kbd className="hidden xl:inline-block rounded-full border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-muted">
           Ctrl K

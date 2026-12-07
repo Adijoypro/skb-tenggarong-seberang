@@ -36,7 +36,7 @@ export default function GalleryGrid({ items }: Props) {
   return (
     <div>
       {/* Editorial Filter Tabs */}
-      <div className="mb-10 flex flex-wrap items-center gap-2 border-b border-line pb-5">
+      <div className="mb-7 sm:mb-10 flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto skb-no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 border-b border-line pb-4 sm:pb-5">
         {CATEGORIES.map((cat) => {
           const active = activeCategory === cat;
           return (
@@ -44,7 +44,7 @@ export default function GalleryGrid({ items }: Props) {
               key={cat}
               type="button"
               onClick={() => setActiveCategory(cat)}
-              className={`rounded-full px-4 py-2 text-xs font-bold tracking-wide transition-all cursor-pointer ${
+              className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold tracking-wide transition-all cursor-pointer ${
                 active
                   ? 'bg-accent text-accent-ink shadow-sm'
                   : 'border border-line bg-surface text-ink-secondary hover:border-accent hover:text-ink'

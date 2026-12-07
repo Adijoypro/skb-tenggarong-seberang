@@ -86,14 +86,14 @@ export default function ThemeSwitcher({ defaultTheme, compact = false }: Props) 
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label="Pilih tema tampilan dan ukuran baca"
-        className="skb-nav-control inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface-subtle px-3 text-xs font-semibold text-ink hover:border-accent transition-colors cursor-pointer"
+        className="skb-nav-control inline-flex h-9 w-9 sm:h-10 sm:w-auto items-center justify-center gap-2 rounded-full border border-line bg-surface-subtle p-0 sm:px-3 text-xs font-semibold text-ink hover:border-accent transition-colors cursor-pointer"
       >
         <span
-          className="h-3.5 w-3.5 rounded-full border border-black/15 shrink-0"
+          className="hidden sm:inline-block h-3.5 w-3.5 rounded-full border border-black/15 shrink-0"
           style={{ backgroundColor: currentPreset.swatches[2] }}
         />
         {!compact && <span className="hidden xl:inline">Tema</span>}
-        <Palette className="skb-nav-control-icon h-3.5 w-3.5 text-ink-muted" />
+        <Palette className="skb-nav-control-icon h-4 w-4 sm:h-3.5 sm:w-3.5 text-ink-muted" />
       </button>
 
       {open && (

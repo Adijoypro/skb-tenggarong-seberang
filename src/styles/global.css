@@ -412,6 +412,15 @@ html[data-text-scale="large"] {
   font-variant-numeric: tabular-nums;
 }
 
+.skb-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.skb-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Print stylesheet for Digital PPDB Pass & Documents */
 @media print {
   header,
