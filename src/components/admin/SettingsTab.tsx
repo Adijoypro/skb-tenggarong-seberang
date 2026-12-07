@@ -29,6 +29,12 @@ export default function SettingsTab({ settings, onRefresh, onToast }: Props) {
     }
   };
 
+  const normalizeMapsEmbedInput = (raw: string) => {
+    const trimmed = raw.trim();
+    const iframeMatch = trimmed.match(/src=["']([^"']+)["']/i);
+    return iframeMatch ? iframeMatch[1].trim() : trimmed;
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -261,6 +267,109 @@ export default function SettingsTab({ settings, onRefresh, onToast }: Props) {
               className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink tabular-nums"
             />
           </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Tahun Berdiri</label>
+            <input
+              type="number"
+              value={form.foundedYear}
+              onChange={(e) => setForm({ ...form, foundedYear: Number(e.target.value) })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink tabular-nums"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Link Instagram (Opsional)</label>
+            <input
+              type="url"
+              value={form.instagramUrl}
+              onChange={(e) => setForm({ ...form, instagramUrl: e.target.value })}
+              placeholder="https://instagram.com/akun_skb"
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Link Facebook (Opsional)</label>
+            <input
+              type="url"
+              value={form.facebookUrl}
+              onChange={(e) => setForm({ ...form, facebookUrl: e.target.value })}
+              placeholder="https://facebook.com/halaman_skb"
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Link YouTube (Opsional)</label>
+            <input
+              type="url"
+              value={form.youtubeUrl}
+              onChange={(e) => setForm({ ...form, youtubeUrl: e.target.value })}
+              placeholder="https://youtube.com/@channel_skb"
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold uppercase text-ink-muted">Kutipan Singkat Kepala SKB</label>
+            <input
+              type="text"
+              value={form.headmasterQuote}
+              onChange={(e) => setForm({ ...form, headmasterQuote: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold uppercase text-ink-muted">Teks Sambutan Kepala SKB</label>
+            <textarea
+              rows={3}
+              value={form.headmasterWelcome}
+              onChange={(e) => setForm({ ...form, headmasterWelcome: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Google Maps Location Card */}
+      <div className="skb-card rounded-2xl p-6 space-y-4 text-sm">
+        <div>
+          <h3 className="font-heading text-lg font-bold text-ink">Lokasi Peta (Google Maps)</h3>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Buka lokasi SKB di Google Maps → klik <strong>Bagikan (Share)</strong> → salin tautan untuk tombol arah, dan pilih tab <strong>Sematkan peta (Embed a map)</strong> lalu tempel langsung kode iframe atau URL-nya di bawah.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-4">
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">
+              Link Tombol "Buka Google Maps"
+            </label>
+            <input
+              type="url"
+              value={form.mapsLink}
+              onChange={(e) => setForm({ ...form, mapsLink: e.target.value })}
+              placeholder="https://maps.app.goo.gl/..."
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">
+              URL Embed Peta (Boleh tempel langsung kode &lt;iframe&gt; dari Google Maps)
+            </label>
+            <input
+              type="text"
+              value={form.mapsEmbedUrl}
+              onChange={(e) => setForm({ ...form, mapsEmbedUrl: normalizeMapsEmbedInput(e.target.value) })}
+              placeholder="https://www.google.com/maps/embed?pb=..."
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 font-mono text-xs text-ink"
+            />
+          </div>
+          {form.mapsEmbedUrl && (
+            <div className="overflow-hidden rounded-xl border border-line bg-canvas">
+              <iframe
+                src={form.mapsEmbedUrl}
+                title="Preview Peta Lokasi SKB"
+                className="h-56 w-full border-0"
+                loading="lazy"
+              />
+            </div>
+          )}
         </div>
       </div>
     </form>
