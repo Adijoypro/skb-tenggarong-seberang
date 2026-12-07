@@ -1,0 +1,102 @@
+---
+import PublicLayout from '@/layouts/PublicLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import ContactForm from '@/components/ContactForm';
+import { getDb } from '@/lib/db';
+import { buildWhatsappLink } from '@/lib/utils';
+
+const settings = await getDb().getSettings();
+const waUrl = buildWhatsappLink(
+  settings.whatsapp,
+  `Halo Admin ${settings.schoolName}, saya ingin bertanya mengenai informasi layanan SKB.`,
+);
+---
+
+<PublicLayout
+  title="Kontak & Lokasi"
+  description={`Alamat, jam layanan, kontak resmi, dan formulir pesan online ${settings.schoolName}.`}
+  transparentHeader={true}
+>
+  <PageHero
+    eyebrow="Sekretariat & Layanan Bantuan"
+    titlePrefix="Hubungi"
+    titleAccent="Kami"
+    description="Ada pertanyaan seputar syarat Paket A/B/C, jadwal kursus, atau kerja sama instansi? Kirim pesan langsung melalui formulir atau kunjungi sekretariat kami."
+    compact={true}
+  />
+
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div class="skb-card rounded-2xl p-6 sm:p-8 lg:col-span-5 space-y-6">
+        <h2 class="font-heading text-2xl font-extrabold text-ink">Informasi Sekretariat</h2>
+        <dl class="space-y-5 text-sm">
+          <div>
+            <dt class="text-[11px] font-bold uppercase tracking-wider text-accent-soft-ink">Alamat Lengkap</dt>
+            <dd class="mt-1 leading-relaxed text-ink-secondary">{settings.address}</dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-bold uppercase tracking-wider text-accent-soft-ink">Telepon & WhatsApp</dt>
+            <dd class="mt-1 font-semibold text-ink">
+              <a href={waUrl} target="_blank" rel="noopener noreferrer" class="hover:text-accent">
+                {settings.phone}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-bold uppercase tracking-wider text-accent-soft-ink">Email Resmi</dt>
+            <dd class="mt-1 font-semibold text-ink break-all">
+              <a href={`mailto:${settings.email}`} class="hover:text-accent">
+                {settings.email}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-bold uppercase tracking-wider text-accent-soft-ink">Jam Layanan</dt>
+            <dd class="mt-1 text-ink-secondary">{settings.operatingHours}</dd>
+          </div>
+        </dl>
+
+        <div class="flex flex-wrap gap-3 border-t border-line pt-5">
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 text-xs font-extrabold text-white hover:bg-emerald-500 transition-colors"
+          >
+            Chat WhatsApp
+          </a>
+          {settings.mapsLink && (
+            <a
+              href={settings.mapsLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-surface-subtle px-5 text-xs font-bold text-ink hover:border-accent transition-colors"
+            >
+              Buka Google Maps
+            </a>
+          )}
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-line-band bg-band p-6 text-on-band shadow-xl sm:p-8 lg:col-span-7">
+        <h2 class="font-heading text-2xl font-extrabold">Kirim Pesan Online</h2>
+        <p class="mt-1 mb-6 text-sm text-on-band-muted">
+          Pesan Anda langsung masuk ke kotak masuk Portal Admin SKB untuk ditindaklanjuti.
+        </p>
+        <ContactForm client:load />
+      </div>
+    </div>
+
+    {settings.mapsEmbedUrl && (
+      <div class="mt-10 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+        <iframe
+          src={settings.mapsEmbedUrl}
+          title={`Peta lokasi ${settings.schoolName}`}
+          class="h-[380px] w-full border-0"
+          loading="lazy"
+          allowfullscreen
+        />
+      </div>
+    )}
+  </section>
+</PublicLayout>

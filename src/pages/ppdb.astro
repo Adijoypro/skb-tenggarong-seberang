@@ -1,0 +1,76 @@
+---
+import PublicLayout from '@/layouts/PublicLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import PpdbForm from '@/components/PpdbForm';
+import { getDb } from '@/lib/db';
+
+const db = getDb();
+const [settings, programs] = await Promise.all([db.getSettings(), db.getPrograms()]);
+const defaultProgramId = Astro.url.searchParams.get('program') || '';
+
+const steps = [
+  {
+    num: '01',
+    title: 'Pilih Program & Isi Form',
+    desc: 'Lengkapi data diri, NIK, nomor WhatsApp aktif, dan pilih program yang diminati di formulir online.',
+  },
+  {
+    num: '02',
+    title: 'Kartu Registrasi Digital',
+    desc: 'Sistem otomatis menerbitkan kode pendaftaran (PPDB-2026-XXXX) dan kartu bukti yang siap dicetak.',
+  },
+  {
+    num: '03',
+    title: 'Verifikasi Tim Admisi',
+    desc: 'Tim admisi memeriksa data Anda. Pantau perkembangan status kapan saja lewat halaman Cek Status.',
+  },
+  {
+    num: '04',
+    title: 'Orientasi & Mulai Belajar',
+    desc: 'Setelah berstatus Diterima, bawa berkas fisik sesuai catatan admin dan ikuti jadwal orientasi kelas.',
+  },
+];
+---
+
+<PublicLayout
+  title="Pendaftaran PPDB Online"
+  description={`Penerimaan Peserta Didik Baru (PPDB) ${settings.schoolName} Tahun Ajaran ${settings.academicYear}.`}
+  transparentHeader={true}
+>
+  <PageHero
+    eyebrow={`${settings.ppdbPeriod} • TA ${settings.academicYear}`}
+    titlePrefix="Pendaftaran"
+    titleAccent="PPDB Online"
+    description="Daftar program Pendidikan Kesetaraan (Paket A/B/C), Kursus Vokasi, PAUD Terpadu, atau TBM langsung dari perangkat Anda tanpa pungutan biaya pendaftaran."
+    imageUrl="/assets/hero.jpeg"
+    ctaHref="/cek-status"
+    ctaLabel="Sudah Mendaftar? Cek Status →"
+  />
+
+  <!-- 4-Step Editorial Strip -->
+  <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {steps.map((s) => (
+        <div class="skb-card rounded-2xl p-5">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft font-heading text-sm font-extrabold text-accent-soft-ink tabular-nums">
+            {s.num}
+          </span>
+          <h2 class="mt-3 font-heading text-base font-bold text-ink">{s.title}</h2>
+          <p class="mt-1.5 text-xs leading-relaxed text-ink-secondary">{s.desc}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Form -->
+  <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+    <PpdbForm
+      programs={programs}
+      defaultProgramId={defaultProgramId}
+      ppdbOpen={settings.ppdbOpen}
+      whatsappDigits={settings.whatsapp}
+      schoolName={settings.schoolName}
+      client:load
+    />
+  </section>
+</PublicLayout>

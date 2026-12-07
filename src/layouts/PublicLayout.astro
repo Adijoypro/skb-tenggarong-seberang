@@ -1,0 +1,140 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@/styles/global.css';
+import Navbar from '@/components/Navbar.astro';
+import Footer from '@/components/Footer.astro';
+import { getDb } from '@/lib/db';
+import { isDarkTheme, normalizeThemeId } from '@/lib/themes';
+import type { SearchItem } from '@/components/SearchModal';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  transparentHeader?: boolean;
+}
+
+const {
+  title,
+  description,
+  ogImage = '/assets/hero.jpeg',
+  transparentHeader = false,
+} = Astro.props;
+
+const db = getDb();
+const [settings, programs, news] = await Promise.all([
+  db.getSettings(),
+  db.getPrograms(),
+  db.getNews(false),
+]);
+
+const defaultTheme = normalizeThemeId(settings.defaultTheme);
+const defaultDark = isDarkTheme(defaultTheme);
+const fullTitle = `${title} — ${settings.schoolName}`;
+const metaDesc = description || settings.tagline;
+const activePath = Astro.url.pathname;
+
+const searchItems: SearchItem[] = [
+  ...programs.map((p) => ({
+    title: p.title,
+    subtitle: `${p.duration} • ${p.feeLabel}`,
+    href: `/program/${p.slug}`,
+    type: 'program' as const,
+  })),
+  ...news.slice(0, 8).map((n) => ({
+    title: n.title,
+    subtitle: n.category,
+    href: `/berita/${n.slug}`,
+    type: 'berita' as const,
+  })),
+  { title: 'Pendaftaran PPDB Online', subtitle: settings.ppdbPeriod, href: '/ppdb', type: 'halaman' },
+  { title: 'Cek Status Pendaftaran', subtitle: 'Pantau verifikasi NIK / Kode PPDB', href: '/cek-status', type: 'halaman' },
+  { title: 'Profil & Struktur Lembaga', subtitle: 'Sejarah, Visi Misi & Pendidik', href: '/profil', type: 'halaman' },
+  { title: 'Galeri Dokumentasi', subtitle: 'Foto kegiatan & fasilitas', href: '/galeri', type: 'halaman' },
+  { title: 'Kontak & Lokasi SKB', subtitle: settings.operatingHours, href: '/informasi', type: 'halaman' },
+];
+---
+
+<!doctype html>
+<html
+  lang="id"
+  data-theme={defaultTheme}
+  data-color-mode={defaultDark ? 'dark' : 'light'}
+  class={`scroll-smooth ${defaultDark ? 'dark' : ''}`}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDesc} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDesc} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/png" href="/assets/logo-mark.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <ClientRouter />
+    <script is:inline define:vars={{ defaultTheme }}>
+      function applySkbPreferences() {
+        try {
+          const valid = ['flagship', 'obsidian', 'champagne', 'emerald'];
+          const darkThemes = ['obsidian', 'champagne'];
+          const saved = localStorage.getItem('skb-theme-v3');
+          const theme = saved && valid.includes(saved) ? saved : defaultTheme;
+          const isDark = darkThemes.includes(theme);
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.setAttribute('data-color-mode', isDark ? 'dark' : 'light');
+          document.documentElement.classList.toggle('dark', isDark);
+          const scale = localStorage.getItem('skb-text-scale') === 'large' ? 'large' : 'normal';
+          document.documentElement.setAttribute('data-text-scale', scale);
+        } catch (e) {}
+      }
+      applySkbPreferences();
+      document.addEventListener('astro:after-swap', applySkbPreferences);
+    </script>
+  </head>
+  <body class="min-h-screen flex flex-col bg-canvas text-ink antialiased overflow-x-hidden">
+    <Navbar
+      activePath={activePath}
+      settings={settings}
+      searchItems={searchItems}
+      transparentHeader={transparentHeader}
+    />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer settings={settings} programs={programs} />
+
+    <!-- Lightweight GPU Scroll-Reveal Observer -->
+    <script is:inline>
+      function initRevealObserver() {
+        const els = document.querySelectorAll('[data-reveal]');
+        if (!els.length) return;
+        if (!('IntersectionObserver' in window)) {
+          els.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+        const obs = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1, rootMargin: '0px 0px -24px 0px' },
+        );
+        els.forEach((el) => obs.observe(el));
+      }
+      initRevealObserver();
+      document.addEventListener('astro:page-load', initRevealObserver);
+    </script>
+  </body>
+</html>

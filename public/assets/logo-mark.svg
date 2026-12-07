@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="520" height="520" role="img" aria-label="Logo SPNF SKB">
+  <defs>
+    <g id="skb-figure">
+      <circle cx="130" cy="31.5" r="23.5" />
+      <path d="M 62.5 34 L 110 42.5 L 150 42.5 L 197.5 34 L 165 78.5 A 60.5 60.5 0 0 0 95 78.5 Z" />
+    </g>
+  </defs>
+
+  <use href="#skb-figure" fill="#E52027" transform="rotate(0 130 130)" />
+  <use href="#skb-figure" fill="#ED8522" transform="rotate(72 130 130)" />
+  <use href="#skb-figure" fill="#208ACA" transform="rotate(144 130 130)" />
+  <use href="#skb-figure" fill="#F1E92A" transform="rotate(216 130 130)" />
+  <use href="#skb-figure" fill="#069354" transform="rotate(288 130 130)" />
+
+  <circle cx="130" cy="130" r="60.5" fill="#FFFFFF" />
+
+  <text
+    x="130"
+    y="114"
+    text-anchor="middle"
+    fill="#000000"
+    font-family="'Segoe UI Black', 'Outfit', Arial Black, sans-serif"
+    font-size="25"
+    font-weight="900"
+  >SPNF</text>
+  <text
+    x="130"
+    y="162"
+    text-anchor="middle"
+    fill="#000000"
+    font-family="'Segoe UI Black', 'Outfit', Arial Black, sans-serif"
+    font-size="49"
+    font-weight="900"
+  >SKB</text>
+</svg>

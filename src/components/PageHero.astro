@@ -1,0 +1,73 @@
+---
+interface Props {
+  eyebrow: string;
+  titlePrefix: string;
+  titleAccent: string;
+  description: string;
+  imageUrl?: string;
+  compact?: boolean;
+  ctaHref?: string;
+  ctaLabel?: string;
+}
+
+const {
+  eyebrow,
+  titlePrefix,
+  titleAccent,
+  description,
+  imageUrl,
+  compact = false,
+  ctaHref,
+  ctaLabel,
+} = Astro.props;
+---
+
+<section
+  class={`relative overflow-hidden bg-band text-on-band border-b border-line-band ${
+    compact ? 'pt-32 pb-12 md:pt-36 md:pb-14' : 'pt-32 pb-14 md:pt-40 md:pb-18'
+  }`}
+>
+  {imageUrl ? (
+    <>
+      <img
+        src={imageUrl}
+        alt=""
+        aria-hidden="true"
+        class="absolute inset-0 h-full w-full object-cover object-center opacity-35 saturate-[0.9]"
+      />
+      <div
+        class="pointer-events-none absolute inset-0"
+        style="background: linear-gradient(180deg, rgba(6,10,18,0.82) 0%, rgba(6,10,18,0.68) 48%, rgba(6,10,18,0.95) 100%);"
+      ></div>
+    </>
+  ) : (
+    <div class="pointer-events-none absolute inset-0 skb-grid-band opacity-55"></div>
+  )}
+
+  <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div class="max-w-3xl">
+        <p class="inline-flex items-center gap-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-highlight">
+          <span class="h-px w-6 bg-highlight"></span>
+          <span>{eyebrow}</span>
+        </p>
+        <h1 class="mt-3.5 font-heading text-4xl font-extrabold leading-[1.06] tracking-[-0.035em] text-white sm:text-5xl">
+          {titlePrefix}{' '}
+          <span class="skb-editorial-italic font-normal text-sky-100">{titleAccent}</span>
+        </h1>
+        <p class="mt-3.5 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
+          {description}
+        </p>
+      </div>
+
+      {ctaHref && ctaLabel && (
+        <a
+          href={ctaHref}
+          class="skb-glass-pill inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-xs font-bold tracking-wide text-white"
+        >
+          {ctaLabel}
+        </a>
+      )}
+    </div>
+  </div>
+</section>

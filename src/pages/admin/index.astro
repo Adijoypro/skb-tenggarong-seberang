@@ -1,0 +1,23 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import AdminApp from '@/components/admin/AdminApp';
+import { getAdminSession } from '@/lib/auth';
+import { getDb } from '@/lib/db';
+
+const session = getAdminSession(Astro.cookies);
+if (!session) {
+  return Astro.redirect('/login');
+}
+
+const db = getDb();
+const [all, stats] = await Promise.all([db.getAll(), db.getDashboardStats()]);
+---
+
+<AdminLayout title="Dashboard">
+  <AdminApp
+    initialData={{ ...all, stats }}
+    adminName={session.name}
+    adminEmail={session.email}
+    client:load
+  />
+</AdminLayout>

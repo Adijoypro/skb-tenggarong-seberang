@@ -1,0 +1,153 @@
+---
+import PublicLayout from '@/layouts/PublicLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import { getDb } from '@/lib/db';
+
+const db = getDb();
+const [settings, instructors] = await Promise.all([db.getSettings(), db.getInstructors()]);
+const activeInstructors = instructors.filter((i) => i.status === 'aktif');
+const yearsActive = Math.max(1, new Date().getFullYear() - settings.foundedYear);
+
+const facilities = [
+  {
+    title: 'Laboratorium Komputer Modern',
+    desc: 'Perangkat praktik dan koneksi internet untuk pelatihan TIK, perkantoran, serta Asesmen Nasional Berbasis Komputer (ANBK).',
+    image: '/assets/pelatihankomputer.webp',
+  },
+  {
+    title: 'Ruang Praktik & Bengkel Vokasi',
+    desc: 'Peralatan mesin jahit, dapur tata boga, dan ruang pelatihan aplikatif untuk menunjang kemandirian wirausaha warga belajar.',
+    image: '/assets/hero.jpeg',
+  },
+  {
+    title: 'Gedung Belajar & Taman Bacaan (TBM)',
+    desc: 'Ruang kelas kondusif, area bermain PAUD ramah anak, dan koleksi buku literasi terbuka bagi masyarakat umum.',
+    image: '/assets/herodepan.webp',
+  },
+];
+---
+
+<PublicLayout
+  title="Profil Lembaga"
+  description={`Sejarah, visi misi, fasilitas, dan tim pendidik ${settings.schoolName}.`}
+  transparentHeader={true}
+>
+  <PageHero
+    eyebrow="Tentang Institusi"
+    titlePrefix="Profil"
+    titleAccent={settings.schoolName}
+    description={`Satuan pendidikan nonformal negeri di Kabupaten Kutai Kartanegara yang berdedikasi memberdayakan masyarakat melalui pendidikan kesetaraan dan kecakapan hidup sejak ${settings.foundedYear}.`}
+    imageUrl="/assets/herodepan.webp"
+  />
+
+  <!-- Sejarah & Visi Misi -->
+  <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div data-reveal class="skb-card rounded-2xl p-6 sm:p-8 lg:col-span-6 space-y-4">
+        <p class="skb-eyebrow">Sejarah Singkat</p>
+        <h2 class="font-heading text-2xl font-extrabold text-ink sm:text-3xl">
+          {yearsActive} Tahun Mengabdi untuk Pendidikan Masyarakat
+        </h2>
+        <p class="text-sm leading-relaxed text-ink-secondary sm:text-base">
+          Didirikan pada tahun {settings.foundedYear}, Sanggar Kegiatan Belajar (SKB) Tenggarong Seberang lahir dari komitmen pemerintah daerah menyediakan akses pendidikan berkualitas bagi seluruh lapisan masyarakat, terutama warga yang belum menuntaskan pendidikan formal maupun membutuhkan peningkatan keterampilan kerja.
+        </p>
+        <p class="text-sm leading-relaxed text-ink-secondary sm:text-base">
+          Kini {settings.schoolName} berkembang menjadi pusat belajar terintegrasi yang menyelenggarakan Pendidikan Kesetaraan (Paket A, B, C), PAUD Terpadu, Taman Bacaan Masyarakat (TBM), serta beragam kursus vokasi terapan.
+        </p>
+      </div>
+
+      <div data-reveal class="space-y-6 lg:col-span-6">
+        <div class="rounded-2xl border border-line-band bg-band p-6 text-on-band shadow-lg sm:p-8">
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-highlight">Visi Lembaga</p>
+          <p class="mt-3 font-heading text-xl font-bold leading-relaxed">
+            Menjadi pusat pendidikan nonformal unggulan yang mencetak sumber daya manusia
+            <span class="skb-editorial-italic font-normal text-highlight"> mandiri, terampil, dan berakhlak mulia</span> untuk mendukung pembangunan Kutai Kartanegara.
+          </p>
+        </div>
+
+        <div class="skb-card rounded-2xl p-6 sm:p-8">
+          <p class="skb-eyebrow">Misi Lembaga</p>
+          <ul class="mt-4 space-y-3 text-sm text-ink-secondary sm:text-base">
+            <li class="flex gap-3">
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>
+              <span>Menyelenggarakan program pendidikan kesetaraan (Paket A, B, C) yang bermutu dan inklusif.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>
+              <span>Menyediakan pelatihan kecakapan hidup (life skills) dan vokasi yang relevan dengan dunia kerja & UMKM.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>
+              <span>Mengembangkan layanan PAUD Terpadu serta budaya literasi melalui Taman Bacaan Masyarakat.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tim Pendidik -->
+  <section id="struktur" class="border-y border-line bg-surface py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div data-reveal class="max-w-2xl">
+        <p class="skb-eyebrow">Sumber Daya Pendidik</p>
+        <h2 class="mt-3 font-heading text-3xl font-extrabold text-ink">Pamong Belajar & Instruktur</h2>
+        <p class="mt-2 text-sm text-ink-secondary">
+          Didukung oleh tenaga pendidik dan instruktur praktisi berpengalaman di bidangnya.
+        </p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {activeInstructors.map((inst) => {
+          const initials = inst.name
+            .split(' ')
+            .slice(0, 2)
+            .map((w) => w[0])
+            .join('')
+            .toUpperCase();
+          return (
+            <div data-reveal class="skb-card flex flex-col items-center rounded-2xl p-6 text-center">
+              {inst.photoUrl ? (
+                <img
+                  src={inst.photoUrl}
+                  alt={inst.name}
+                  loading="lazy"
+                  class="h-24 w-24 rounded-full object-cover object-top ring-2 ring-accent/40 ring-offset-2 ring-offset-surface"
+                />
+              ) : (
+                <div class="flex h-24 w-24 items-center justify-center rounded-full bg-band font-heading text-2xl font-extrabold text-on-band">
+                  {initials}
+                </div>
+              )}
+              <span class="mt-4 rounded-full bg-accent-soft px-3 py-0.5 text-[11px] font-bold text-accent-soft-ink">
+                {inst.role}
+              </span>
+              <h3 class="mt-2 font-heading text-lg font-bold text-ink">{inst.name}</h3>
+              <p class="mt-1 text-xs font-semibold text-ink-muted">{inst.specialization}</p>
+              {inst.bio && <p class="mt-3 text-xs leading-relaxed text-ink-secondary">{inst.bio}</p>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Fasilitas -->
+  <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <div data-reveal class="max-w-2xl">
+      <p class="skb-eyebrow">Sarana & Prasarana</p>
+      <h2 class="mt-3 font-heading text-3xl font-extrabold text-ink">Fasilitas Belajar</h2>
+    </div>
+    <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+      {facilities.map((f) => (
+        <div data-reveal class="skb-card overflow-hidden rounded-2xl">
+          <img src={f.image} alt={f.title} loading="lazy" class="aspect-[16/10] w-full object-cover" />
+          <div class="p-6">
+            <h3 class="font-heading text-lg font-bold text-ink">{f.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{f.desc}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</PublicLayout>

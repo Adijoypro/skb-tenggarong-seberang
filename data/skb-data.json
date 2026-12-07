@@ -1,0 +1,385 @@
+{
+  "settings": {
+    "schoolName": "SKB Tenggarong Seberang",
+    "shortName": "SKB Kukar",
+    "tagline": "Pusat Pendidikan Nonformal, Kesetaraan, dan Pelatihan Vokasi Kabupaten Kutai Kartanegara",
+    "headmasterName": "Siti Ani'mah, S.Pd",
+    "headmasterTitle": "Kepala SKB Tenggarong Seberang",
+    "headmasterQuote": "Pendidikan sepanjang hayat adalah kunci kemandirian, martabat, dan perubahan nyata di tengah masyarakat.",
+    "headmasterWelcome": "Selamat datang di portal resmi Sanggar Kegiatan Belajar (SKB) Tenggarong Seberang. Kami berkomitmen menghadirkan layanan pendidikan kesetaraan, kursus keterampilan vokasi, PAUD terpadu, serta literasi masyarakat yang gratis, terbuka, dan relevan dengan kebutuhan dunia kerja maupun wirausaha di Kutai Kartanegara.",
+    "academicYear": "2026/2027",
+    "ppdbOpen": true,
+    "ppdbPeriod": "Gelombang I: Januari – Juli 2026",
+    "ppdbAnnouncement": "PPDB TA 2026/2027 Resmi Dibuka — Program Kesetaraan Paket A/B/C & Kursus Vokasi Gratis (APBD/APBN).",
+    "address": "Jln. Kauman No. 1, Desa Bukit Raya, Kec. Tenggarong Seberang, Kab. Kutai Kartanegara, Kalimantan Timur",
+    "phone": "+62 812-3456-7890",
+    "whatsapp": "6281234567890",
+    "email": "info@skbtenggarongseberang.sch.id",
+    "operatingHours": "Senin – Jumat, 08.00 – 15.30 WITA (Sabtu & Minggu Tutup)",
+    "mapsEmbedUrl": "https://maps.google.com/maps?q=Jln.Kauman%20No.1,%20Desa%20Bukit%20Raya,%20Kecamatan%20Tenggarong%20Seberang&t=&z=15&ie=UTF8&iwloc=&output=embed",
+    "mapsLink": "https://maps.google.com/maps?q=Jln.Kauman%20No.1,%20Desa%20Bukit%20Raya,%20Kecamatan%20Tenggarong%20Seberang",
+    "instagramUrl": "",
+    "facebookUrl": "",
+    "youtubeUrl": "",
+    "profileVideoYoutubeId": "",
+    "foundedYear": 2005,
+    "activeLearnersCount": 520,
+    "defaultTheme": "flagship"
+  },
+  "programs": [
+    {
+      "id": "prog-kesetaraan",
+      "slug": "pendidikan-kesetaraan-paket-a-b-c",
+      "title": "Pendidikan Kesetaraan (Paket A, B & C)",
+      "category": "kesetaraan",
+      "shortDesc": "Layanan pendidikan setara SD, SMP, dan SMA dengan jadwal fleksibel dan ijazah resmi diakui Kemendikdasmen.",
+      "description": "Program Pendidikan Kesetaraan dirancang bagi masyarakat usia sekolah maupun dewasa yang belum menyelesaikan jenjang SD (Paket A), SMP (Paket B), atau SMA (Paket C). Pembelajaran dilaksanakan dengan kurikulum nasional adaptif, pendampingan modul mandiri, serta ujian resmi untuk memperoleh ijazah yang sah untuk melanjutkan kuliah maupun melamar kerja.",
+      "duration": "Mengikuti kalender akademik (per jenjang)",
+      "schedule": "Senin – Kamis (Pagi / Sore fleksibel)",
+      "quota": 120,
+      "enrolledCount": 0,
+      "feeLabel": "Gratis (Dibiayai APBD/APBN)",
+      "certificateLabel": "Ijazah Resmi Setara SD / SMP / SMA",
+      "requirements": [
+        "Fotokopi KTP / Kartu Keluarga (2 lembar)",
+        "Fotokopi Ijazah terakhir atau rapor pindahan",
+        "Pas foto latar merah ukuran 3×4 (3 lembar)",
+        "Mengisi formulir pendaftaran online / sekretariat"
+      ],
+      "curriculumHighlights": [
+        "Kurikulum Merdeka Kesetaraan terakreditasi",
+        "Pendampingan tatap muka, tutorial, dan belajar mandiri",
+        "Integrasi kelas kecakapan hidup (life skills)",
+        "Simulasi Asesmen Nasional & Uji Kesetaraan"
+      ],
+      "imageUrl": "/assets/herodepan.webp",
+      "isOpen": true,
+      "featured": true,
+      "createdAt": "2026-01-10T08:00:00.000Z"
+    },
+    {
+      "id": "prog-komputer",
+      "slug": "kursus-komputer-dan-tik",
+      "title": "Kursus Komputer & Literasi Digital",
+      "category": "vokasi",
+      "shortDesc": "Pelatihan intensif administrasi perkantoran, desain grafis, dan keterampilan digital siap kerja.",
+      "description": "Program pelatihan vokasi berbasis 80% praktik langsung di Laboratorium Komputer SKB. Peserta dilatih menguasai pengolahan dokumen perkantoran (Word, Excel, PowerPoint), desain grafis dasar untuk UMKM, pengelolaan arsip digital, hingga etika kerja berbasis teknologi informasi.",
+      "duration": "3 – 4 Bulan (1 Batch)",
+      "schedule": "Senin, Rabu & Jumat • 09.00 – 12.00 WITA",
+      "quota": 30,
+      "enrolledCount": 0,
+      "feeLabel": "Gratis (Dibiayai APBD)",
+      "certificateLabel": "Sertifikat Kompetensi Pelatihan",
+      "requirements": [
+        "Fotokopi KTP / Kartu Pelajar (1 lembar)",
+        "Fotokopi Ijazah terakhir",
+        "Pas foto ukuran 3×4 (2 lembar)",
+        "Berkomitmen mengikuti pelatihan hingga tuntas"
+      ],
+      "curriculumHighlights": [
+        "Microsoft Office & Google Workspace untuk Perkantoran",
+        "Pengolahan Data & Laporan Spreadsheet",
+        "Desain Grafis Promosi Digital (Canva & Dasar Vektor)",
+        "Uji Kompetensi & Simulasi Proyek Nyata"
+      ],
+      "imageUrl": "/assets/pelatihankomputer.webp",
+      "isOpen": true,
+      "featured": true,
+      "createdAt": "2026-01-12T08:00:00.000Z"
+    },
+    {
+      "id": "prog-menjahit",
+      "slug": "kursus-menjahit-dan-tata-busana",
+      "title": "Kursus Menjahit & Tata Busana",
+      "category": "vokasi",
+      "shortDesc": "Belajar dari nol mulai pengukuran, pembuatan pola presisi, hingga produksi busana siap jual.",
+      "description": "Pelatihan keterampilan tata busana yang membekali warga belajar dengan kemampuan teknis menjahit, membaca dan menggambar pola, pengoperasian mesin jahit industri & obras, serta kalkulasi harga jual bagi calon pelaku usaha konveksi rumahan.",
+      "duration": "4 – 6 Bulan",
+      "schedule": "Selasa & Kamis • 09.00 – 13.00 WITA",
+      "quota": 25,
+      "enrolledCount": 0,
+      "feeLabel": "Gratis (Dibiayai APBD)",
+      "certificateLabel": "Sertifikat Keterampilan Tata Busana",
+      "requirements": [
+        "Fotokopi KTP / KK (1 lembar)",
+        "Pas foto ukuran 3×4 (2 lembar)",
+        "Minat tinggi di bidang busana & wirausaha"
+      ],
+      "curriculumHighlights": [
+        "Pengenalan mesin jahit, obras, dan keselamatan kerja",
+        "Teknik ukur badan & konstruksi pola dasar",
+        "Praktik jahit busana harian, kemeja, dan kebaya dasar",
+        "Manajemen usaha jahit rumahan & pemasaran lokal"
+      ],
+      "imageUrl": "/assets/hero.jpeg",
+      "isOpen": true,
+      "featured": true,
+      "createdAt": "2026-01-14T08:00:00.000Z"
+    },
+    {
+      "id": "prog-tataboga",
+      "slug": "kursus-tata-boga-dan-kuliner",
+      "title": "Kursus Tata Boga & Pastry UMKM",
+      "category": "vokasi",
+      "shortDesc": "Keterampilan memasak kuliner Nusantara, kue kering/bakery, higienitas dapur, dan manajemen katering.",
+      "description": "Program pelatihan kuliner praktis yang menggabungkan teknik pengolahan masakan Nusantara, roti dan pastry modern, pengemasan higienis (food safety), hingga penghitungan HPP untuk merintis bisnis kuliner mandiri.",
+      "duration": "3 – 4 Bulan",
+      "schedule": "Senin & Rabu • 13.00 – 16.00 WITA",
+      "quota": 25,
+      "enrolledCount": 0,
+      "feeLabel": "Gratis (Dibiayai APBD)",
+      "certificateLabel": "Sertifikat Pelatihan Tata Boga",
+      "requirements": [
+        "Fotokopi KTP / KK (1 lembar)",
+        "Pas foto ukuran 3×4 (2 lembar)",
+        "Sehat jasmani dan siap praktik dapur"
+      ],
+      "curriculumHighlights": [
+        "Sanitasi dapur & manajemen bahan pangan",
+        "Praktik aneka kue basah, roti, dan pastry",
+        "Olahan masakan Nusantara & menu katering",
+        "Pengemasan produk, foto menu, & perhitungan modal"
+      ],
+      "imageUrl": "/assets/herodepan.webp",
+      "isOpen": true,
+      "featured": false,
+      "createdAt": "2026-01-16T08:00:00.000Z"
+    },
+    {
+      "id": "prog-paud",
+      "slug": "paud-terpadu-skb",
+      "title": "PAUD Terpadu SKB",
+      "category": "paud",
+      "shortDesc": "Pendidikan anak usia dini berbasis bermain yang ramah anak untuk menumbuhkan karakter dan motorik.",
+      "description": "Layanan PAUD Terpadu SKB Tenggarong Seberang mendampingi tumbuh kembang anak usia 3–6 tahun secara holistik meliputi aspek nilai agama & budi pekerti, motorik halus-kasar, sosial-emosional, bahasa, dan kesiapan masuk sekolah dasar.",
+      "duration": "1 – 2 Tahun Ajaran",
+      "schedule": "Senin – Jumat • 08.00 – 10.30 WITA",
+      "quota": 40,
+      "enrolledCount": 0,
+      "feeLabel": "Terjangkau / Dukungan BOP PAUD",
+      "certificateLabel": "Surat Tanda Serta Belajar (STSB) PAUD",
+      "requirements": [
+        "Usia anak 3 – 6 tahun",
+        "Fotokopi Akta Kelahiran anak",
+        "Fotokopi Kartu Keluarga & KTP orang tua"
+      ],
+      "curriculumHighlights": [
+        "Pembelajaran bermain sambil belajar yang menyenangkan",
+        "Pengembangan motorik, seni, dan literasi dini",
+        "Pemantauan tumbuh kembang berkala",
+        "Keterlibatan aktif kelas parenting orang tua"
+      ],
+      "imageUrl": "/assets/hero.jpeg",
+      "isOpen": true,
+      "featured": true,
+      "createdAt": "2026-01-18T08:00:00.000Z"
+    },
+    {
+      "id": "prog-tbm",
+      "slug": "taman-bacaan-masyarakat-tbm",
+      "title": "Taman Bacaan Masyarakat (TBM)",
+      "category": "literasi",
+      "shortDesc": "Ruang literasi terbuka, peminjaman buku gratis, dan klub baca kreatif untuk anak hingga dewasa.",
+      "description": "Taman Bacaan Masyarakat SKB hadir sebagai pusat literasi komunitas di Desa Bukit Raya dan sekitarnya. Menyediakan ratusan koleksi buku pelajaran, bacaan anak, buku keterampilan wirausaha, serta agenda bedah buku dan kelas mendongeng rutin.",
+      "duration": "Terbuka sepanjang tahun",
+      "schedule": "Senin – Jumat • 08.30 – 15.00 WITA",
+      "quota": 200,
+      "enrolledCount": 0,
+      "feeLabel": "Gratis untuk Umum",
+      "certificateLabel": "Kartu Anggota TBM SKB",
+      "requirements": [
+        "Terbuka untuk pelajar, warga belajar, dan masyarakat umum",
+        "Membawa identitas (KTP / Kartu Pelajar) untuk kartu peminjaman"
+      ],
+      "curriculumHighlights": [
+        "Peminjaman buku gratis berbagai kategori",
+        "Program \"Baca Seru\" akhir pekan untuk anak-anak",
+        "Akses pojok literasi digital & referensi belajar",
+        "Pojok diskusi & pelatihan menulis kreatif"
+      ],
+      "imageUrl": "/assets/pelatihankomputer.webp",
+      "isOpen": true,
+      "featured": true,
+      "createdAt": "2026-01-20T08:00:00.000Z"
+    }
+  ],
+  "news": [
+    {
+      "id": "news-1",
+      "slug": "pendaftaran-ppdb-ta-2026-2027-resmi-dibuka",
+      "title": "Pendaftaran PPDB SKB Tenggarong Seberang TA 2026/2027 Resmi Dibuka",
+      "excerpt": "SKB Tenggarong Seberang membuka pendaftaran warga belajar baru untuk Kesetaraan Paket A, B, C, PAUD Terpadu, serta Kursus Vokasi Komputer, Menjahit, dan Tata Boga.",
+      "content": "Sanggar Kegiatan Belajar (SKB) Tenggarong Seberang secara resmi membuka Penerimaan Peserta Didik Baru (PPDB) untuk Tahun Ajaran 2026/2027.\n\nSeluruh masyarakat di wilayah Tenggarong Seberang dan Kabupaten Kutai Kartanegara yang ingin melanjutkan pendidikan kesetaraan maupun meningkatkan keahlian vokasi kini dapat mendaftar secara daring langsung melalui portal resmi ini.\n\nProgram yang dibuka pada Gelombang I meliputi Pendidikan Kesetaraan Paket A (setara SD), Paket B (setara SMP), Paket C (setara SMA), PAUD Terpadu, serta kursus keterampilan Komputer & Literasi Digital, Menjahit, dan Tata Boga.\n\nSetelah mengisi formulir pendaftaran online, calon warga belajar akan langsung memperoleh Nomor Registrasi yang dapat digunakan untuk memantau status verifikasi berkas secara transparan di halaman Cek Status.",
+      "category": "Pengumuman",
+      "coverImage": "/assets/herodepan.webp",
+      "author": "Tim Admisi SKB",
+      "status": "published",
+      "featured": true,
+      "publishedAt": "2026-04-19T09:00:00.000Z",
+      "updatedAt": "2026-04-19T09:00:00.000Z"
+    },
+    {
+      "id": "news-2",
+      "slug": "batch-baru-kursus-komputer-literasi-digital-2026",
+      "title": "Batch Baru Kursus Komputer & Literasi Digital Siap Dimulai",
+      "excerpt": "Pelatihan praktik perkantoran modern dan desain promosi UMKM kembali dibuka dengan kuota 30 peserta di Lab Komputer SKB.",
+      "content": "Menjawab tingginya kebutuhan tenaga administrasi dan pelaku usaha melek digital, SKB Tenggarong Seberang kembali membuka kelas baru Kursus Komputer & Literasi Digital.\n\nPelatihan berfokus pada 80% praktik menggunakan perangkat laboratorium komputer terbaru. Peserta akan mempelajari penyusunan dokumen dinas/perusahaan, pengelolaan data spreadsheet, hingga pembuatan konten promosi visual.\n\nPeserta yang menyelesaikan program dan lulus uji praktik akan menerima Sertifikat Kompetensi resmi dari SKB Tenggarong Seberang.",
+      "category": "Pelatihan",
+      "coverImage": "/assets/pelatihankomputer.webp",
+      "author": "Humas SKB",
+      "status": "published",
+      "featured": false,
+      "publishedAt": "2026-04-08T10:30:00.000Z",
+      "updatedAt": "2026-04-08T10:30:00.000Z"
+    },
+    {
+      "id": "news-3",
+      "slug": "jadwal-ujian-kesetaraan-semester-genap-2026",
+      "title": "Persiapan & Jadwal Ujian Pendidikan Kesetaraan Semester Genap",
+      "excerpt": "Warga belajar Paket A, B, dan C diharapkan memastikan kelengkapan tugas modul dan kartu peserta menjelang evaluasi semester.",
+      "content": "Pelaksanaan evaluasi semester genap untuk seluruh warga belajar Program Pendidikan Kesetaraan (Paket A, B, dan C) dijadwalkan berlangsung pada bulan Mei hingga Juni 2026.\n\nSetiap warga belajar diimbau berkoordinasi dengan pamong belajar dan tutor kelas masing-masing untuk menuntaskan portofolio modul serta mengikuti sesi simulasi ujian berbasis komputer di ruang laboratorium SKB.\n\nInformasi pembagian sesi ruangan dan tata tertib ujian dapat diakses melalui papan pengumuman sekretariat maupun grup komunikasi kelas.",
+      "category": "Akademik",
+      "coverImage": "/assets/hero.jpeg",
+      "author": "Bidang Akademik",
+      "status": "published",
+      "featured": false,
+      "publishedAt": "2026-04-02T08:15:00.000Z",
+      "updatedAt": "2026-04-02T08:15:00.000Z"
+    },
+    {
+      "id": "news-4",
+      "slug": "program-literasi-baca-seru-taman-bacaan-masyarakat",
+      "title": "TBM SKB Hadirkan Program \"Baca Seru\" untuk Anak & Remaja Desa",
+      "excerpt": "Taman Bacaan Masyarakat menambah koleksi bacaan bergambar dan buku kewirausahaan praktis yang dapat dipinjam gratis.",
+      "content": "Taman Bacaan Masyarakat (TBM) SKB Tenggarong Seberang resmi meluncurkan program literasi \"Baca Seru\" sebagai wadah belajar kreatif bagi anak-anak dan remaja di Desa Bukit Raya dan sekitarnya.\n\nSelain layanan peminjaman buku gratis setiap hari kerja, TBM menyelenggarakan sesi mendongeng, pojok membaca keluarga, dan pengenalan literasi digital sehat bagi pelajar.\n\nMasyarakat umum dipersilakan mendaftar menjadi anggota TBM tanpa dipungut biaya apa pun.",
+      "category": "TBM",
+      "coverImage": "/assets/herodepan.webp",
+      "author": "Pengelola TBM",
+      "status": "published",
+      "featured": false,
+      "publishedAt": "2026-03-22T11:00:00.000Z",
+      "updatedAt": "2026-03-22T11:00:00.000Z"
+    }
+  ],
+  "ppdb": [],
+  "students": [],
+  "gallery": [
+    {
+      "id": "gal-1",
+      "title": "Gedung Utama SKB Tenggarong Seberang",
+      "category": "Fasilitas",
+      "imageUrl": "/assets/herodepan.webp",
+      "caption": "Lingkungan belajar yang asri dan nyaman di Desa Bukit Raya, Tenggarong Seberang.",
+      "eventDate": "2026-02-10",
+      "createdAt": "2026-02-10T08:00:00.000Z"
+    },
+    {
+      "id": "gal-2",
+      "title": "Praktik Pelatihan Komputer & TIK",
+      "category": "Pelatihan",
+      "imageUrl": "/assets/pelatihankomputer.webp",
+      "caption": "Warga belajar mengikuti sesi praktik pengolahan dokumen di Laboratorium Komputer SKB.",
+      "eventDate": "2026-03-14",
+      "createdAt": "2026-03-14T09:00:00.000Z"
+    },
+    {
+      "id": "gal-3",
+      "title": "Kebersamaan Tim Pendidik & Tenaga Kependidikan",
+      "category": "Kegiatan",
+      "imageUrl": "/assets/hero.jpeg",
+      "caption": "Pamong belajar, tutor, dan staf SKB Tenggarong Seberang siap melayani masyarakat.",
+      "eventDate": "2026-03-28",
+      "createdAt": "2026-03-28T10:00:00.000Z"
+    },
+    {
+      "id": "gal-4",
+      "title": "Sambutan & Pembinaan Kepala SKB",
+      "category": "Kegiatan",
+      "imageUrl": "/assets/kepsek.webp",
+      "caption": "Kepala SKB Tenggarong Seberang, Ibu Siti Ani'mah, S.Pd, mendorong layanan pendidikan inklusif.",
+      "eventDate": "2026-04-05",
+      "createdAt": "2026-04-05T08:30:00.000Z"
+    }
+  ],
+  "instructors": [
+    {
+      "id": "inst-1",
+      "name": "Siti Ani'mah, S.Pd",
+      "role": "Kepala SKB",
+      "specialization": "Manajemen Pendidikan Nonformal",
+      "nipOrId": "-",
+      "phone": "-",
+      "email": "",
+      "status": "aktif",
+      "bio": "Memimpin pengembangan program kesetaraan, vokasi, dan kemitraan pendidikan masyarakat di Tenggarong Seberang.",
+      "photoUrl": "/assets/kepsek.webp"
+    }
+  ],
+  "calendar": [
+    {
+      "id": "cal-1",
+      "title": "Pendaftaran PPDB Gelombang I",
+      "dateRange": "Januari – Juli 2026",
+      "description": "Penerimaan warga belajar baru program Kesetaraan (Paket A/B/C), PAUD, dan Kursus Vokasi.",
+      "status": "ongoing",
+      "sortOrder": 1
+    },
+    {
+      "id": "cal-2",
+      "title": "Masa Pengenalan Lingkungan Belajar",
+      "dateRange": "Juli 2026",
+      "description": "Orientasi jadwal, modul pembelajaran, dan perkenalan pamong belajar serta instruktur.",
+      "status": "upcoming",
+      "sortOrder": 2
+    },
+    {
+      "id": "cal-3",
+      "title": "Uji Kompetensi & Evaluasi Tengah Semester",
+      "dateRange": "September – Oktober 2026",
+      "description": "Evaluasi capaian praktik vokasi dan ujian tengah semester pendidikan kesetaraan.",
+      "status": "upcoming",
+      "sortOrder": 3
+    },
+    {
+      "id": "cal-4",
+      "title": "Penilaian Akhir Semester & Sertifikasi",
+      "dateRange": "Desember 2026",
+      "description": "Ujian akhir semester, penyerahan laporan hasil belajar, dan sertifikat kompetensi lulusan.",
+      "status": "upcoming",
+      "sortOrder": 4
+    }
+  ],
+  "faqs": [
+    {
+      "id": "faq-1",
+      "question": "Apa saja persyaratan umum untuk mendaftar di SKB Tenggarong Seberang?",
+      "answer": "Persyaratan umum meliputi fotokopi KTP atau Kartu Keluarga, ijazah terakhir (untuk kesetaraan/vokasi), pas foto 3×4 sebanyak 3 lembar, serta mengisi formulir pendaftaran online melalui halaman PPDB.",
+      "sortOrder": 1
+    },
+    {
+      "id": "faq-2",
+      "question": "Apakah program pelatihan dan kesetaraan dikenakan biaya?",
+      "answer": "Tidak. Program Pendidikan Kesetaraan (Paket A/B/C) dan Kursus Pelatihan Vokasi di SKB Tenggarong Seberang diselenggarakan gratis bagi masyarakat karena didukung anggaran pemerintah (APBD/APBN).",
+      "sortOrder": 2
+    },
+    {
+      "id": "faq-3",
+      "question": "Apakah ijazah Paket A, B, dan C diakui secara resmi oleh negara?",
+      "answer": "Ya. Ijazah Pendidikan Kesetaraan diterbitkan resmi sesuai standar Kementerian Pendidikan dan memiliki hak yang setara dengan ijazah SD, SMP, maupun SMA untuk melamar kerja, mendaftar CPNS/TNI/Polri, atau melanjutkan ke perguruan tinggi.",
+      "sortOrder": 3
+    },
+    {
+      "id": "faq-4",
+      "question": "Bagaimana cara mengetahui status pendaftaran PPDB setelah mendaftar online?",
+      "answer": "Setelah mengirim formulir di halaman PPDB, Anda akan langsung mendapat Nomor Registrasi (misal PPDB-2026-0004). Masukkan kode tersebut atau NIK di halaman Cek Status untuk melihat perkembangan verifikasi secara real-time.",
+      "sortOrder": 4
+    },
+    {
+      "id": "faq-5",
+      "question": "Apakah warga yang sudah bekerja bisa ikut belajar di SKB?",
+      "answer": "Bisa. Jadwal pembelajaran di SKB dirancang fleksibel dengan kombinasi tatap muka, tutorial sore, dan penugasan modul mandiri sehingga tetap ramah bagi pekerja maupun ibu rumah tangga.",
+      "sortOrder": 5
+    }
+  ],
+  "messages": []
+}

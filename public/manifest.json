@@ -1,0 +1,13 @@
+{
+  "name": "SKB Tenggarong Seberang",
+  "short_name": "SKB Kukar",
+  "description": "Portal Informasi & PPDB Resmi Sanggar Kegiatan Belajar Tenggarong Seberang — Kesetaraan, Vokasi, PAUD, dan TBM.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1d2e",
+  "theme_color": "#102a43",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/assets/logo-mark.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

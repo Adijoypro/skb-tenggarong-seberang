@@ -1,0 +1,53 @@
+---
+import '@/styles/global.css';
+import { getDb } from '@/lib/db';
+import { isDarkTheme, normalizeThemeId } from '@/lib/themes';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const settings = await getDb().getSettings();
+const defaultTheme = normalizeThemeId(settings.defaultTheme);
+const defaultDark = isDarkTheme(defaultTheme);
+---
+
+<!doctype html>
+<html
+  lang="id"
+  data-theme={defaultTheme}
+  data-color-mode={defaultDark ? 'dark' : 'light'}
+  class={defaultDark ? 'dark' : ''}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} — Portal Admin SKB Tenggarong Seberang</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="/assets/logo-mark.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline define:vars={{ defaultTheme }}>
+      (function () {
+        try {
+          const valid = ['flagship', 'obsidian', 'champagne', 'emerald'];
+          const darkThemes = ['obsidian', 'champagne'];
+          const saved = localStorage.getItem('skb-theme-v3');
+          const theme = saved && valid.includes(saved) ? saved : defaultTheme;
+          const isDark = darkThemes.includes(theme);
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.setAttribute('data-color-mode', isDark ? 'dark' : 'light');
+          document.documentElement.classList.toggle('dark', isDark);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen bg-canvas text-ink antialiased">
+    <slot />
+  </body>
+</html>

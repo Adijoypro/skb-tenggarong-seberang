@@ -1,0 +1,268 @@
+import { useState, type FormEvent } from 'react';
+import { Save, Check, Palette } from 'lucide-react';
+import { THEME_PRESETS, isDarkTheme, normalizeThemeId, type ThemeId } from '@/lib/themes';
+import type { SiteSettings } from '@/lib/types';
+
+interface Props {
+  settings: SiteSettings;
+  onRefresh: () => Promise<void>;
+  onToast: (msg: string, type?: 'success' | 'error') => void;
+}
+
+export default function SettingsTab({ settings, onRefresh, onToast }: Props) {
+  const [form, setForm] = useState<SiteSettings>({
+    ...settings,
+    defaultTheme: normalizeThemeId(settings.defaultTheme),
+  });
+  const [saving, setSaving] = useState(false);
+
+  const previewTheme = (id: ThemeId) => {
+    const dark = isDarkTheme(id);
+    setForm({ ...form, defaultTheme: id });
+    document.documentElement.setAttribute('data-theme', id);
+    document.documentElement.setAttribute('data-color-mode', dark ? 'dark' : 'light');
+    document.documentElement.classList.toggle('dark', dark);
+    try {
+      localStorage.removeItem('skb-theme-v3');
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menyimpan pengaturan');
+      onToast('Pengaturan instansi & tema default disimpan — langsung aktif di web publik.');
+      await onRefresh();
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Gagal menyimpan pengaturan.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h2 className="font-heading text-2xl font-extrabold text-ink">Pengaturan Instansi & Tema</h2>
+          <p className="text-sm text-ink-muted">
+            Satu sumber data untuk seluruh halaman publik: tema default, status PPDB, tahun ajaran, dan kontak resmi.
+          </p>
+        </div>
+        <button
+          type="submit"
+          disabled={saving}
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-xs font-extrabold text-accent-ink hover:bg-accent-hover cursor-pointer"
+        >
+          <Save className="h-4 w-4" />
+          {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
+        </button>
+      </div>
+
+      {/* Default Website Theme Picker */}
+      <div className="skb-card rounded-2xl p-6 space-y-4">
+        <div className="flex items-start justify-between gap-3 border-b border-line pb-4">
+          <div>
+            <h3 className="inline-flex items-center gap-2 font-heading text-lg font-bold text-ink">
+              <Palette className="h-5 w-5 text-accent" />
+              Tema Default Website Publik
+            </h3>
+            <p className="mt-0.5 text-xs text-ink-muted">
+              Tema ini langsung aktif untuk setiap pengunjung baru. Pengunjung tetap dapat mengganti preferensi temanya sendiri dari navbar.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {THEME_PRESETS.map((preset) => {
+            const active = form.defaultTheme === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => previewTheme(preset.id)}
+                className={`flex items-center justify-between gap-3 rounded-xl border p-4 text-left transition-all cursor-pointer ${
+                  active
+                    ? 'border-accent bg-accent-soft ring-1 ring-accent/30'
+                    : 'border-line bg-surface-subtle hover:border-accent/60'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex -space-x-1.5 shrink-0">
+                    {preset.swatches.map((hex, i) => (
+                      <span
+                        key={i}
+                        className="h-6 w-6 rounded-full border border-black/15 shadow-xs"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate font-heading text-sm font-bold text-ink">{preset.name}</p>
+                    <p className="truncate text-[11px] text-ink-muted">{preset.tagline}</p>
+                  </div>
+                </div>
+                {active && (
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink">
+                    <Check className="h-3.5 w-3.5" />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* PPDB Switch Card */}
+      <div className="skb-card rounded-2xl p-6 space-y-4">
+        <div className="flex items-center justify-between gap-4 border-b border-line pb-4">
+          <div>
+            <h3 className="font-heading text-lg font-bold text-ink">Status Pendaftaran PPDB Online</h3>
+            <p className="text-xs text-ink-muted">
+              Jika dimatikan, formulir PPDB otomatis ditutup dan menampilkan tombol kontak WhatsApp admin.
+            </p>
+          </div>
+          <label className="inline-flex items-center gap-2.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.ppdbOpen}
+              onChange={(e) => setForm({ ...form, ppdbOpen: e.target.checked })}
+              className="h-5 w-5 accent-accent"
+            />
+            <span className="text-sm font-bold text-ink">{form.ppdbOpen ? 'DIBUKA' : 'DITUTUP'}</span>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm">
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Tahun Ajaran</label>
+            <input
+              type="text"
+              value={form.academicYear}
+              onChange={(e) => setForm({ ...form, academicYear: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink focus:border-accent focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Periode PPDB</label>
+            <input
+              type="text"
+              value={form.ppdbPeriod}
+              onChange={(e) => setForm({ ...form, ppdbPeriod: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink focus:border-accent focus:outline-none"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold uppercase text-ink-muted">Teks Bar Pengumuman Atas</label>
+            <input
+              type="text"
+              value={form.ppdbAnnouncement}
+              onChange={(e) => setForm({ ...form, ppdbAnnouncement: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink focus:border-accent focus:outline-none"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Identity & Contact Card */}
+      <div className="skb-card rounded-2xl p-6 space-y-4 text-sm">
+        <h3 className="font-heading text-lg font-bold text-ink">Identitas & Kontak Resmi</h3>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Nama Lembaga</label>
+            <input
+              type="text"
+              value={form.schoolName}
+              onChange={(e) => setForm({ ...form, schoolName: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Nama Kepala SKB</label>
+            <input
+              type="text"
+              value={form.headmasterName}
+              onChange={(e) => setForm({ ...form, headmasterName: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Nomor WA (Format 628...)</label>
+            <input
+              type="text"
+              value={form.whatsapp}
+              onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink tabular-nums"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Tampilan Nomor Telepon</label>
+            <input
+              type="text"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Email Resmi</label>
+            <input
+              type="email"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Jam Layanan</label>
+            <input
+              type="text"
+              value={form.operatingHours}
+              onChange={(e) => setForm({ ...form, operatingHours: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold uppercase text-ink-muted">Alamat Lengkap</label>
+            <input
+              type="text"
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">
+              YouTube Video ID Profil (Opsional)
+            </label>
+            <input
+              type="text"
+              value={form.profileVideoYoutubeId}
+              onChange={(e) => setForm({ ...form, profileVideoYoutubeId: e.target.value })}
+              placeholder="Contoh: dQw4w9WgXcQ (kosong = pakai MP4 lokal)"
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Total Warga Belajar Aktif</label>
+            <input
+              type="number"
+              value={form.activeLearnersCount}
+              onChange={(e) => setForm({ ...form, activeLearnersCount: Number(e.target.value) })}
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink tabular-nums"
+            />
+          </div>
+        </div>
+      </div>
+    </form>
+  );
+}

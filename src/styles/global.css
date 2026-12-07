@@ -1,0 +1,433 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-color-mode="dark"], [data-color-mode="dark"] *, .dark, .dark *));
+
+@theme {
+  /* Semantic Surface & Ink Tokens */
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-subtle: var(--bg-subtle);
+  --color-band: var(--bg-band);
+  --color-band-elevated: var(--bg-band-elevated);
+
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-on-band: var(--text-on-band);
+  --color-on-band-muted: var(--text-on-band-muted);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-ink: var(--accent-soft-ink);
+  --color-highlight: var(--highlight);
+
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+  --color-line-band: var(--border-on-band);
+
+  /* Typography Stack */
+  --font-heading: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+/* =========================================================================
+   THEME 1 (DEFAULT): CINEMATIC ALABASTER (Konsep 1 — Flagship Light)
+   Warm Alabaster + Jet Ink + Electric Ocean Sky + Cinema Obsidian Bands
+   ========================================================================= */
+:root,
+[data-theme="flagship"] {
+  color-scheme: light;
+  --bg-canvas: #fafaf9;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3f3f1;
+  --bg-band: #0b1018;
+  --bg-band-elevated: #141c29;
+
+  --text-primary: #09090b;
+  --text-secondary: #3f3f46;
+  --text-muted: #71717a;
+  --text-on-band: #fafafa;
+  --text-on-band-muted: #a1a1aa;
+
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-ink: #ffffff;
+  --accent-soft: #f0f9ff;
+  --accent-soft-ink: #0369a1;
+  --highlight: #7dd3fc;
+
+  --border-default: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --border-on-band: rgba(255, 255, 255, 0.12);
+
+  --surface-rim: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-card: 0 1px 2px rgba(9, 9, 11, 0.04), 0 14px 32px -22px rgba(9, 9, 11, 0.14);
+  --shadow-card-hover: 0 20px 44px -20px rgba(2, 132, 199, 0.2), 0 2px 6px rgba(9, 9, 11, 0.05);
+}
+
+/* =========================================================================
+   THEME 2: OBSIDIAN CARBON (Modern Dark — Linear / Flagship Night)
+   Deep Carbon + Smoked Glass Surface + Luminous Cyan Accent
+   ========================================================================= */
+[data-theme="obsidian"] {
+  color-scheme: dark;
+  --bg-canvas: #09090b;
+  --bg-surface: #121318;
+  --bg-subtle: #1a1c24;
+  --bg-band: #050608;
+  --bg-band-elevated: #10121a;
+
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d8;
+  --text-muted: #94a3b8;
+  --text-on-band: #fafafa;
+  --text-on-band-muted: #94a3b8;
+
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-ink: #04131e;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-soft-ink: #7dd3fc;
+  --highlight: #38bdf8;
+
+  --border-default: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-on-band: rgba(255, 255, 255, 0.1);
+
+  --surface-rim: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.4), 0 18px 40px -20px rgba(0, 0, 0, 0.72), var(--surface-rim);
+  --shadow-card-hover: 0 22px 48px -18px rgba(56, 189, 248, 0.24), var(--surface-rim);
+}
+
+/* =========================================================================
+   THEME 3: VELVET CHAMPAGNE (Quiet Luxury Dark — Exclusive Private Academy)
+   Velvet Charcoal + Warm Ivory Ink + Satin Champagne Gold
+   ========================================================================= */
+[data-theme="champagne"] {
+  color-scheme: dark;
+  --bg-canvas: #0b0c10;
+  --bg-surface: #14161e;
+  --bg-subtle: #1c1f29;
+  --bg-band: #07080b;
+  --bg-band-elevated: #12141c;
+
+  --text-primary: #faf7f0;
+  --text-secondary: #d2cec4;
+  --text-muted: #938f86;
+  --text-on-band: #faf7f0;
+  --text-on-band-muted: #a6a197;
+
+  --accent: #e5c992;
+  --accent-hover: #f0dbb0;
+  --accent-ink: #12100c;
+  --accent-soft: rgba(229, 201, 146, 0.14);
+  --accent-soft-ink: #f0dbb0;
+  --highlight: #e5c992;
+
+  --border-default: rgba(229, 201, 146, 0.14);
+  --border-strong: rgba(229, 201, 146, 0.28);
+  --border-on-band: rgba(229, 201, 146, 0.14);
+
+  --surface-rim: inset 0 1px 0 rgba(247, 231, 196, 0.12);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.45), 0 20px 44px -20px rgba(0, 0, 0, 0.78), var(--surface-rim);
+  --shadow-card-hover: 0 22px 48px -18px rgba(229, 201, 146, 0.22), var(--surface-rim);
+}
+
+/* =========================================================================
+   THEME 4: BORNEO MATCHA (Fresh Modern Kalimantan Light)
+   Botanical Cream + Deep Pine Ink + Viridian Emerald & Soft Citrus Highlight
+   ========================================================================= */
+[data-theme="emerald"] {
+  color-scheme: light;
+  --bg-canvas: #f6f8f4;
+  --bg-surface: #ffffff;
+  --bg-subtle: #ecf2e8;
+  --bg-band: #0a1f17;
+  --bg-band-elevated: #123326;
+
+  --text-primary: #0c2218;
+  --text-secondary: #2c4a3c;
+  --text-muted: #5d786b;
+  --text-on-band: #f6f8f4;
+  --text-on-band-muted: #b5cfc3;
+
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3f7cb;
+  --accent-soft-ink: #14532d;
+  --highlight: #bef264;
+
+  --border-default: #dce5d8;
+  --border-strong: #bfd0ba;
+  --border-on-band: rgba(255, 255, 255, 0.12);
+
+  --surface-rim: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-card: 0 1px 2px rgba(12, 34, 24, 0.04), 0 14px 32px -20px rgba(12, 34, 24, 0.14);
+  --shadow-card-hover: 0 20px 44px -18px rgba(5, 150, 105, 0.22), 0 2px 6px rgba(12, 34, 24, 0.05);
+}
+
+/* Comfortable Reading Scale (Accessible A / A+ toggle) */
+html[data-text-scale="large"] {
+  font-size: 112.5%;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-body);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.025em;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+}
+
+/* =========================================================================
+   CINEMATIC FLAGSHIP HEADER STATES (Transparent Over Hero -> Frosted Glass)
+   ========================================================================= */
+.skb-header {
+  transition:
+    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    box-shadow 280ms ease,
+    color 220ms ease;
+}
+
+.skb-header[data-overlay="true"][data-scrolled="false"] {
+  background-color: transparent;
+  border-color: transparent;
+  color: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.skb-header[data-overlay="true"][data-scrolled="false"] .skb-nav-brand-title {
+  color: #ffffff;
+}
+
+.skb-header[data-overlay="true"][data-scrolled="false"] .skb-nav-brand-sub {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.skb-header[data-overlay="true"][data-scrolled="false"] .skb-nav-link {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.skb-header[data-overlay="true"][data-scrolled="false"] .skb-nav-link:hover,
+.skb-header[data-overlay="true"][data-scrolled="false"] .skb-nav-link[data-active="true"] {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.skb-header[data-overlay="true"][data-scrolled="false"] .skb-nav-control {
+  background-color: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  backdrop-filter: blur(12px);
+}
+
+.skb-header[data-overlay="true"][data-scrolled="false"] .skb-nav-control:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.skb-header[data-overlay="true"][data-scrolled="false"] .skb-nav-control kbd {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.skb-header[data-overlay="true"][data-scrolled="false"] .skb-nav-control-icon {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.skb-header[data-overlay="true"][data-scrolled="false"] .skb-nav-cta {
+  background-color: #ffffff;
+  color: #09090b;
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.45);
+}
+
+.skb-header[data-overlay="true"][data-scrolled="false"] .skb-nav-cta:hover {
+  background-color: #f4f4f5;
+}
+
+/* =========================================================================
+   CINEMATIC & EDITORIAL DESIGN SYSTEM PRIMITIVES
+   ========================================================================= */
+.skb-cinema-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 10, 18, 0.72) 0%,
+    rgba(6, 10, 18, 0.14) 28%,
+    rgba(6, 10, 18, 0.44) 58%,
+    rgba(6, 10, 18, 0.94) 100%
+  );
+}
+
+.skb-glass-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skb-glass-pill:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.45);
+  transform: translateY(-1px);
+}
+
+.skb-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease;
+}
+
+.skb-card-interactive:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.skb-editorial-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.skb-mono-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.skb-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-soft-ink);
+}
+
+.skb-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5px;
+  background-color: var(--accent);
+}
+
+.skb-grid-editorial {
+  background-image:
+    linear-gradient(to right, var(--border-default) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-default) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.skb-grid-band {
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.1) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+/* Subtle tactile editorial link underline */
+.skb-link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.skb-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skb-link-underline:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Lightweight CSS Scroll Reveal (no external library!) */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Print stylesheet for Digital PPDB Pass & Documents */
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .skb-card {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+  }
+}

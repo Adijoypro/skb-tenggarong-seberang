@@ -1,0 +1,29 @@
+---
+import PublicLayout from '@/layouts/PublicLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import PpdbStatusChecker from '@/components/PpdbStatusChecker';
+import { getDb } from '@/lib/db';
+
+const settings = await getDb().getSettings();
+const initialQuery = Astro.url.searchParams.get('q') || '';
+---
+
+<PublicLayout
+  title="Cek Status Pendaftaran PPDB"
+  description={`Pantau status verifikasi pendaftaran PPDB ${settings.schoolName} menggunakan Kode Registrasi atau NIK.`}
+  transparentHeader={true}
+>
+  <PageHero
+    eyebrow="Transparansi Admisi"
+    titlePrefix="Cek Status"
+    titleAccent="Pendaftaran PPDB"
+    description="Masukkan Nomor Registrasi atau 16 digit NIK untuk memantau tahapan verifikasi berkas serta catatan resmi dari tim admin SKB."
+    compact={true}
+    ctaHref="/ppdb"
+    ctaLabel="Belum Daftar? Buka Formulir →"
+  />
+
+  <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+    <PpdbStatusChecker initialQuery={initialQuery} client:load />
+  </section>
+</PublicLayout>

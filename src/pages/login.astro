@@ -1,0 +1,17 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import LoginForm from '@/components/admin/LoginForm';
+import { getAdminSession } from '@/lib/auth';
+import { isSupabaseConfigured } from '@/lib/db';
+
+const session = getAdminSession(Astro.cookies);
+if (session) {
+  return Astro.redirect('/admin');
+}
+---
+
+<AdminLayout title="Masuk Admin">
+  <div class="relative flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
+    <LoginForm isSupabaseMode={isSupabaseConfigured()} client:load />
+  </div>
+</AdminLayout>

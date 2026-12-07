@@ -1,0 +1,496 @@
+---
+import PublicLayout from '@/layouts/PublicLayout.astro';
+import FaqAccordion from '@/components/FaqAccordion';
+import ProfileVideoPlayer from '@/components/ProfileVideoPlayer';
+import { getDb } from '@/lib/db';
+import { buildWhatsappLink, formatDateId, getProgramCategoryLabel } from '@/lib/utils';
+
+const db = getDb();
+const all = await db.getAll();
+const { settings, programs, instructors, faqs } = all;
+const publishedNews = all.news
+  .filter((n) => n.status === 'published')
+  .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+
+const featuredNews = publishedNews.find((n) => n.featured) || publishedNews[0];
+const otherNews = publishedNews.filter((n) => n.id !== featuredNews?.id).slice(0, 3);
+const openProgramsCount = programs.filter((p) => p.isOpen).length;
+const experienceYears = Math.max(1, new Date().getFullYear() - settings.foundedYear);
+const activeInstructorsCount = instructors.filter((i) => i.status === 'aktif').length;
+const waUrl = buildWhatsappLink(
+  settings.whatsapp,
+  `Halo Admin ${settings.schoolName}, saya ingin mengetahui informasi pendaftaran TA ${settings.academicYear}.`,
+);
+
+const readTimeMinutes = (text: string) => Math.max(1, Math.ceil(text.trim().split(/\s+/).length / 180));
+---
+
+<PublicLayout
+  title="Beranda"
+  description={settings.tagline}
+  ogImage="/assets/hero.jpeg"
+  transparentHeader={true}
+>
+  <!-- =======================================================================
+       CINEMATIC FLAGSHIP FULL-BLEED HERO (Konsep 1)
+       ======================================================================= -->
+  <section class="relative flex min-h-[82svh] lg:min-h-[750px] max-h-[880px] w-full flex-col justify-end overflow-hidden bg-[#0b1018]">
+    <!-- Edge-to-Edge Campus & Faculty Photography -->
+    <img
+      src="/assets/hero.jpeg"
+      alt={`Keluarga besar dan kampus ${settings.schoolName}`}
+      fetchpriority="high"
+      class="absolute inset-0 h-full w-full object-cover object-[center_40%] contrast-[1.03] saturate-[1.04]"
+    />
+
+    <!-- Multi-Stop Architectural Vignette Scrim -->
+    <div class="skb-cinema-scrim pointer-events-none absolute inset-0"></div>
+
+    <!-- Bottom-Anchored Monumental Cinema Composition -->
+    <div class="relative z-10 mx-auto w-full max-w-7xl px-4 pt-36 pb-10 sm:px-6 sm:pb-14 lg:px-8 lg:pb-16">
+      <div class="grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-10">
+        <!-- Left: Monumental Display Headline -->
+        <div class="lg:col-span-7">
+          <div class="mb-4 inline-flex flex-wrap items-center gap-2 rounded-full bg-black/30 px-3 py-1 backdrop-blur-md border border-white/15 font-mono text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-sky-200">
+            <span class="relative flex h-2 w-2 shrink-0">
+              {settings.ppdbOpen && (
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-300 opacity-75"></span>
+              )}
+              <span class={`relative inline-flex h-2 w-2 rounded-full ${settings.ppdbOpen ? 'bg-sky-300' : 'bg-white/60'}`}></span>
+            </span>
+            <span>
+              {settings.ppdbOpen
+                ? `PPDB TA ${settings.academicYear} Dibuka • Akreditasi A • 100% Gratis`
+                : `Tahun Ajaran ${settings.academicYear} • Akreditasi A • Resmi`}
+            </span>
+          </div>
+
+          <h1 class="font-heading text-[2.15rem] font-extrabold leading-[1.04] tracking-[-0.035em] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)] sm:text-5xl lg:text-[3.85rem]">
+            Pendidikan{' '}
+            <span class="skb-editorial-italic font-normal text-sky-100 text-[1.06em]">
+              Sepanjang Hayat
+            </span>
+            <br class="hidden sm:block" /> untuk Masa Depan Kukar.
+          </h1>
+
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a
+              href="/ppdb"
+              class="group inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-extrabold text-[#09090b] shadow-lg transition-all hover:bg-zinc-100 active:scale-[0.98]"
+            >
+              <span>Daftar PPDB Online</span>
+              <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
+            </a>
+            <a
+              href="/cek-status"
+              class="skb-glass-pill inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-bold text-white"
+            >
+              Cek Status PPDB
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Concise Narrative + Glass HD Video Trigger -->
+        <div class="flex flex-col items-start gap-5 lg:col-span-5 lg:items-end lg:text-right">
+          <p class="max-w-md text-sm leading-relaxed text-white/85 sm:text-[15px]">
+            Pusat layanan pendidikan kesetaraan Paket A, B, C, PAUD terpadu, dan pelatihan vokasi siap kerja yang terbuka bagi seluruh masyarakat Kutai Kartanegara tanpa biaya pendaftaran.
+          </p>
+
+          <a
+            href="#video-profil"
+            class="skb-glass-pill group inline-flex items-center gap-3 rounded-full py-2 pr-5 pl-2 text-xs font-bold tracking-wide text-white sm:text-[13px]"
+          >
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-white text-[#09090b] shadow-sm transition-transform group-hover:scale-105">
+              <svg class="ml-0.5 h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </span>
+            <span>Putar Video Profil SKB (HD)</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       MONUMENTAL ARCHITECTURAL CHAPTER STRIP (Seamless Transition Below Hero)
+       ======================================================================= -->
+  <section class="border-b border-line bg-surface">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <p class="font-serif text-2xl leading-[1.2] text-ink sm:text-[1.75rem]">
+            “Terbuka untuk semua usia — <span class="tabular-nums">{settings.activeLearnersCount}+</span> warga belajar aktif di {openProgramsCount} jalur unggulan.”
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-3 lg:col-span-8">
+          <a
+            href="/program"
+            class="group border-t border-line pt-4 sm:border-t-0 sm:border-l sm:pt-1 sm:pl-6 transition-colors"
+          >
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-accent">
+              01 / Kesetaraan
+            </p>
+            <h2 class="mt-1.5 font-heading text-base font-bold text-ink group-hover:text-accent transition-colors">
+              Paket A, B &amp; C Resmi
+            </h2>
+            <p class="mt-1 text-xs leading-relaxed text-ink-muted">
+              Ijazah negara setara SD–SMA dengan jadwal fleksibel.
+            </p>
+          </a>
+
+          <a
+            href="/program"
+            class="group border-t border-line pt-4 sm:border-t-0 sm:border-l sm:pt-1 sm:pl-6 transition-colors"
+          >
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-accent">
+              02 / Vokasi
+            </p>
+            <h2 class="mt-1.5 font-heading text-base font-bold text-ink group-hover:text-accent transition-colors">
+              Komputer &amp; Keterampilan
+            </h2>
+            <p class="mt-1 text-xs leading-relaxed text-ink-muted">
+              Pelatihan digital, perkantoran, &amp; kesiapan wirausaha.
+            </p>
+          </a>
+
+          <a
+            href="/ppdb"
+            class="group border-t border-line pt-4 sm:border-t-0 sm:border-l sm:pt-1 sm:pl-6 transition-colors"
+          >
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-accent">
+              03 / PPDB Online
+            </p>
+            <h2 class="mt-1.5 font-heading text-base font-bold text-ink group-hover:text-accent transition-colors">
+              Kartu Digital Instan
+            </h2>
+            <p class="mt-1 text-xs leading-relaxed text-ink-muted">
+              Daftar &amp; pantau status verifikasi langsung dari HP.
+            </p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       01 / KATALOG PENDIDIKAN — ASYMMETRIC FLAGSHIP GRID
+       ======================================================================= -->
+  <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+    <div data-reveal class="flex flex-col justify-between gap-4 border-b border-line pb-8 md:flex-row md:items-end">
+      <div class="max-w-2xl">
+        <p class="skb-eyebrow">01 / Katalog Pendidikan</p>
+        <h2 class="mt-3 font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+          Program Belajar &amp; <span class="skb-editorial-italic font-normal text-accent">Pelatihan Vokasi</span>
+        </h2>
+        <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary sm:text-base">
+          Kurikulum nasional adaptif, jadwal fleksibel bagi pelajar maupun pekerja, serta ijazah dan sertifikat resmi yang diakui negara.
+        </p>
+      </div>
+      <a href="/program" class="skb-link-underline shrink-0 text-sm font-bold text-accent-soft-ink">
+        Lihat Semua Program ({programs.length}) →
+      </a>
+    </div>
+
+    <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {programs.slice(0, 6).map((prog, index) => {
+        const remaining = Math.max(0, prog.quota - prog.enrolledCount);
+        const fillPct = Math.min(100, Math.round((prog.enrolledCount / Math.max(1, prog.quota)) * 100));
+        const isLead = index === 0;
+        return (
+          <article
+            data-reveal
+            class={`group skb-card skb-card-interactive flex flex-col overflow-hidden rounded-2xl ${
+              isLead ? 'md:col-span-2 lg:col-span-2 lg:flex-row' : ''
+            }`}
+          >
+            <div
+              class={`relative overflow-hidden bg-band ${
+                isLead ? 'aspect-[16/10] lg:aspect-auto lg:w-5/12 shrink-0' : 'aspect-[16/10] w-full'
+              }`}
+            >
+              <img
+                src={prog.imageUrl}
+                alt={prog.title}
+                loading="lazy"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <span class="absolute left-3.5 top-3.5 rounded-full bg-band/80 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-on-band backdrop-blur-md">
+                {getProgramCategoryLabel(prog.category)}
+              </span>
+            </div>
+
+            <div class="flex flex-1 flex-col p-6">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-accent-soft-ink">
+                  {prog.feeLabel}
+                </span>
+                <span class="font-mono text-[11px] font-semibold text-ink-muted tabular-nums">
+                  Sisa {remaining}/{prog.quota}
+                </span>
+              </div>
+
+              <h3 class="mt-3 font-heading text-xl font-bold text-ink group-hover:text-accent transition-colors">
+                <a href={`/program/${prog.slug}`}>{prog.title}</a>
+              </h3>
+              <p class="mt-2 flex-1 text-sm leading-relaxed text-ink-secondary">
+                {prog.shortDesc}
+              </p>
+
+              <div class="mt-4">
+                <div class="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
+                  <div class="h-full rounded-full bg-accent transition-all" style={`width: ${fillPct}%`}></div>
+                </div>
+                <p class="mt-1.5 font-mono text-[11px] text-ink-muted">{prog.schedule}</p>
+              </div>
+
+              <div class="mt-5 flex items-center gap-2.5 border-t border-line pt-4">
+                <a
+                  href={`/program/${prog.slug}`}
+                  class="flex-1 rounded-full border border-line bg-surface-subtle py-2.5 text-center text-xs font-bold text-ink hover:border-accent transition-colors"
+                >
+                  Detail &amp; Syarat
+                </a>
+                {prog.isOpen && (
+                  <a
+                    href={`/ppdb?program=${prog.id}`}
+                    class="flex-1 rounded-full bg-accent py-2.5 text-center text-xs font-extrabold text-accent-ink hover:bg-accent-hover transition-colors"
+                  >
+                    Daftar →
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       02 / CINEMA VIDEO BAND (Enhanced 720p HD Profile Showcase)
+       ======================================================================= -->
+  <section id="video-profil" class="relative overflow-hidden bg-band py-16 text-on-band md:py-24 scroll-mt-20">
+    <div class="pointer-events-none absolute inset-0 skb-grid-band opacity-50"></div>
+    <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div data-reveal class="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div class="max-w-2xl">
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-highlight">
+            02 / Dokumentasi Visual • 720p HD
+          </p>
+          <h2 class="mt-2.5 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
+            Suasana Belajar di <span class="skb-editorial-italic font-normal text-highlight">{settings.shortName}</span>
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-on-band-muted sm:text-base">
+            Saksikan langsung kegiatan belajar kesetaraan, ruang kelas inklusi, laboratorium komputer, dan fasilitas praktik vokasi kami.
+          </p>
+        </div>
+        <a
+          href="/galeri"
+          class="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-line-band bg-band-elevated px-5 text-xs font-bold tracking-wide text-on-band hover:border-highlight hover:text-highlight transition-colors"
+        >
+          Jelajahi Galeri Foto →
+        </a>
+      </div>
+
+      <ProfileVideoPlayer
+        youtubeId={settings.profileVideoYoutubeId}
+        posterUrl="/assets/herodepan.webp"
+        title={`Video Profil ${settings.schoolName}`}
+        client:visible
+      />
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       03 / SAMBUTAN PIMPINAN & REKAM JEJAK INSTITUSI
+       ======================================================================= -->
+  <section class="border-b border-line bg-surface py-16 md:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div data-reveal class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <div class="skb-card overflow-hidden rounded-3xl p-2.5">
+            <img
+              src="/assets/kepsek.webp"
+              alt={settings.headmasterName}
+              loading="lazy"
+              class="aspect-[4/4.6] w-full rounded-2xl object-cover object-top"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-6 lg:col-span-7">
+          <p class="skb-eyebrow">03 / Sambutan Pimpinan</p>
+          <h2 class="font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            Ruang Tumbuh Inklusif bagi <span class="skb-editorial-italic font-normal text-accent">Seluruh Masyarakat</span>
+          </h2>
+
+          <blockquote class="border-l-2 border-accent pl-5 font-serif text-2xl italic leading-relaxed text-ink sm:text-[1.7rem]">
+            “{settings.headmasterQuote}”
+          </blockquote>
+
+          <p class="text-base leading-relaxed text-ink-secondary">
+            {settings.headmasterWelcome}
+          </p>
+
+          <!-- Precision Institutional Milestones -->
+          <div class="grid grid-cols-3 divide-x divide-line rounded-2xl border border-line bg-canvas p-4 sm:p-5">
+            <div class="pr-3">
+              <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Berdiri Sejak</p>
+              <p class="mt-1 font-heading text-2xl font-extrabold text-ink tabular-nums">{settings.foundedYear}</p>
+            </div>
+            <div class="px-3 sm:px-5">
+              <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Pamong &amp; Tutor</p>
+              <p class="mt-1 font-heading text-2xl font-extrabold text-ink tabular-nums">
+                {activeInstructorsCount}<span class="text-accent">+</span>
+              </p>
+            </div>
+            <div class="pl-3 sm:pl-5">
+              <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Dedikasi</p>
+              <p class="mt-1 font-heading text-2xl font-extrabold text-ink tabular-nums">
+                {experienceYears} <span class="text-sm font-semibold text-ink-muted">Th</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+            <div>
+              <p class="font-heading text-lg font-extrabold text-ink">{settings.headmasterName}</p>
+              <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-muted">{settings.headmasterTitle}</p>
+            </div>
+            <a
+              href="/profil"
+              class="inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface-subtle px-5 text-xs font-bold text-ink hover:border-accent transition-colors"
+            >
+              Kenali Profil &amp; Pendidik →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       04 / SCHOOL GAZETTE (MODERN EDITORIAL NEWSROOM)
+       ======================================================================= -->
+  {featuredNews && (
+    <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+      <div data-reveal class="flex flex-col justify-between gap-4 border-b border-line pb-8 md:flex-row md:items-end">
+        <div>
+          <p class="skb-eyebrow">04 / Warta &amp; Pengumuman</p>
+          <h2 class="mt-3 font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            Jurnal &amp; Kabar <span class="skb-editorial-italic font-normal text-accent">Terkini SKB</span>
+          </h2>
+        </div>
+        <a href="/berita" class="skb-link-underline shrink-0 text-sm font-bold text-accent-soft-ink">
+          Arsip Berita &amp; Kalender Akademik →
+        </a>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <!-- Lead Gazette Story -->
+        <article data-reveal class="skb-card skb-card-interactive group flex flex-col overflow-hidden rounded-2xl lg:col-span-7">
+          <div class="relative aspect-[16/9] overflow-hidden bg-band">
+            <img
+              src={featuredNews.coverImage}
+              alt={featuredNews.title}
+              loading="lazy"
+              class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <span class="absolute left-4 top-4 rounded-full bg-accent px-3 py-1 font-mono text-[10.5px] font-bold uppercase tracking-wider text-accent-ink">
+              Utama • {featuredNews.category}
+            </span>
+          </div>
+          <div class="flex flex-1 flex-col p-6 sm:p-8">
+            <p class="font-mono text-[11px] font-medium text-ink-muted">
+              {formatDateId(featuredNews.publishedAt)} • {featuredNews.author} • {readTimeMinutes(featuredNews.content)} menit baca
+            </p>
+            <h3 class="mt-2.5 font-heading text-2xl font-extrabold text-ink group-hover:text-accent transition-colors">
+              <a href={`/berita/${featuredNews.slug}`}>{featuredNews.title}</a>
+            </h3>
+            <p class="mt-3 flex-1 text-sm leading-relaxed text-ink-secondary">
+              {featuredNews.excerpt}
+            </p>
+            <a
+              href={`/berita/${featuredNews.slug}`}
+              class="skb-link-underline mt-5 self-start text-sm font-bold text-accent-soft-ink"
+            >
+              Baca Selengkapnya →
+            </a>
+          </div>
+        </article>
+
+        <!-- Numbered Editorial Index Stack -->
+        <div data-reveal class="flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface lg:col-span-5">
+          {otherNews.map((post, i) => (
+            <article class="group flex gap-4 p-5 transition-colors hover:bg-surface-subtle/60">
+              <span class="font-mono text-xl font-bold text-line-strong tabular-nums group-hover:text-accent transition-colors">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 text-[11px]">
+                  <span class="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[10px] font-bold text-accent-soft-ink">
+                    {post.category}
+                  </span>
+                  <span class="font-mono text-[11px] text-ink-muted">{formatDateId(post.publishedAt)}</span>
+                </div>
+                <h3 class="mt-1.5 font-heading text-base font-bold text-ink group-hover:text-accent transition-colors">
+                  <a href={`/berita/${post.slug}`}>{post.title}</a>
+                </h3>
+                <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-secondary">{post.excerpt}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- =======================================================================
+       05 / FAQ & MONUMENTAL FINAL CONVERSION CARD
+       ======================================================================= -->
+  <section id="faq" class="mx-auto max-w-4xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+    <div data-reveal class="mb-10 text-center">
+      <p class="skb-eyebrow">05 / Tanya Jawab</p>
+      <h2 class="mt-3 font-heading text-3xl font-extrabold text-ink sm:text-4xl">Pertanyaan Umum</h2>
+    </div>
+    <FaqAccordion items={faqs} client:visible />
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+    <div
+      data-reveal
+      class="relative overflow-hidden rounded-3xl border border-line-band bg-band px-6 py-12 text-on-band shadow-2xl sm:px-12 md:flex md:items-center md:justify-between md:gap-8"
+    >
+      <div class="pointer-events-none absolute inset-0 skb-grid-band opacity-45"></div>
+      <div class="relative max-w-2xl">
+        <span class="inline-block rounded-full border border-line-band bg-band-elevated px-3.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-highlight">
+          {settings.ppdbPeriod}
+        </span>
+        <h2 class="mt-3.5 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
+          Mulai Langkah Belajar Anda Bersama Kami.
+        </h2>
+        <p class="mt-2.5 text-sm leading-relaxed text-on-band-muted sm:text-base">
+          Pendaftaran online hanya butuh 3 menit, otomatis terbit Kartu Registrasi digital, dan statusnya dapat dipantau kapan saja secara transparan.
+        </p>
+      </div>
+      <div class="relative mt-6 flex flex-col gap-3 sm:flex-row md:mt-0 md:shrink-0">
+        <a
+          href="/ppdb"
+          class="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-sm font-extrabold text-[#09090b] hover:bg-zinc-100 transition-colors"
+        >
+          Daftar PPDB Online →
+        </a>
+        <a
+          href={waUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex h-12 items-center justify-center rounded-full border border-line-band bg-band-elevated px-6 text-sm font-bold text-on-band hover:border-on-band/40 transition-colors"
+        >
+          Tanya via WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+</PublicLayout>

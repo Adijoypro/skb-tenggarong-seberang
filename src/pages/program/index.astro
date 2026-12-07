@@ -1,0 +1,144 @@
+---
+import PublicLayout from '@/layouts/PublicLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import { getDb } from '@/lib/db';
+import type { ProgramCategory } from '@/lib/types';
+import { getProgramCategoryLabel } from '@/lib/utils';
+
+const db = getDb();
+const [settings, programs] = await Promise.all([db.getSettings(), db.getPrograms()]);
+
+const activeFilter = (Astro.url.searchParams.get('kategori') || 'all') as 'all' | ProgramCategory;
+const filtered =
+  activeFilter === 'all' ? programs : programs.filter((p) => p.category === activeFilter);
+
+const filters: Array<{ id: 'all' | ProgramCategory; label: string }> = [
+  { id: 'all', label: 'Semua Program' },
+  { id: 'kesetaraan', label: 'Kesetaraan (Paket A/B/C)' },
+  { id: 'vokasi', label: 'Kursus & Vokasi' },
+  { id: 'paud', label: 'PAUD Terpadu' },
+  { id: 'literasi', label: 'Taman Bacaan (TBM)' },
+];
+---
+
+<PublicLayout
+  title="Program & Akademik"
+  description={`Katalog lengkap program Kesetaraan, Kursus Vokasi, PAUD, dan TBM di ${settings.schoolName}.`}
+  transparentHeader={true}
+>
+  <PageHero
+    eyebrow="Kurikulum & Katalog Kelas"
+    titlePrefix="Program Belajar &"
+    titleAccent="Keterampilan"
+    description="Pilih program sesuai minat dan kebutuhan Anda. Setiap kelas dilengkapi informasi syarat berkas, jadwal belajar, kuota terkini, serta tautan daftar langsung."
+    imageUrl="/assets/pelatihankomputer.webp"
+    ctaHref="/ppdb"
+    ctaLabel="Daftar PPDB Online →"
+  />
+
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="mb-10 flex flex-wrap gap-2 border-b border-line pb-5">
+      {filters.map((f) => {
+        const active = activeFilter === f.id;
+        return (
+          <a
+            href={f.id === 'all' ? '/program' : `/program?kategori=${f.id}`}
+            class={`rounded-full px-4 py-2 text-xs font-bold tracking-wide transition-colors ${
+              active
+                ? 'bg-accent text-accent-ink shadow-sm'
+                : 'border border-line bg-surface text-ink-secondary hover:border-accent hover:text-ink'
+            }`}
+          >
+            {f.label}
+          </a>
+        );
+      })}
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {filtered.map((prog) => {
+        const remaining = Math.max(0, prog.quota - prog.enrolledCount);
+        const fillPct = Math.min(100, Math.round((prog.enrolledCount / Math.max(1, prog.quota)) * 100));
+        return (
+          <article class="skb-card skb-card-interactive group flex flex-col overflow-hidden rounded-2xl">
+            <div class="relative aspect-[16/10] w-full overflow-hidden bg-band">
+              <img
+                src={prog.imageUrl}
+                alt={prog.title}
+                loading="lazy"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <span class="absolute left-3 top-3 rounded-full bg-band/85 px-3 py-1 text-[11px] font-bold text-on-band backdrop-blur-sm">
+                {getProgramCategoryLabel(prog.category)}
+              </span>
+            </div>
+
+            <div class="flex flex-1 flex-col p-6">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="rounded bg-accent-soft px-2 py-0.5 font-bold text-accent-soft-ink">
+                  {prog.feeLabel}
+                </span>
+                <span
+                  class={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                    prog.isOpen
+                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
+                      : 'bg-surface-subtle text-ink-muted'
+                  }`}
+                >
+                  {prog.isOpen ? 'Dibuka' : 'Tutup'}
+                </span>
+              </div>
+
+              <h2 class="mt-3 font-heading text-xl font-bold text-ink group-hover:text-accent transition-colors">
+                <a href={`/program/${prog.slug}`}>{prog.title}</a>
+              </h2>
+              <p class="mt-2 flex-1 text-sm leading-relaxed text-ink-secondary">{prog.shortDesc}</p>
+
+              <dl class="mt-4 space-y-1.5 border-t border-line pt-4 text-xs text-ink-secondary">
+                <div class="flex justify-between gap-2">
+                  <dt class="text-ink-muted">Durasi</dt>
+                  <dd class="font-semibold text-ink text-right">{prog.duration}</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-ink-muted">Jadwal</dt>
+                  <dd class="font-semibold text-ink text-right">{prog.schedule}</dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-ink-muted">Lulusan</dt>
+                  <dd class="font-semibold text-ink text-right">{prog.certificateLabel}</dd>
+                </div>
+              </dl>
+
+              <div class="mt-4">
+                <div class="flex items-center justify-between text-[11px] text-ink-muted">
+                  <span>Terisi {prog.enrolledCount} peserta</span>
+                  <span class="font-semibold text-ink tabular-nums">Sisa {remaining} kursi</span>
+                </div>
+                <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
+                  <div class="h-full rounded-full bg-accent" style={`width: ${fillPct}%`}></div>
+                </div>
+              </div>
+
+              <div class="mt-5 flex gap-2.5">
+                <a
+                  href={`/program/${prog.slug}`}
+                  class="flex-1 rounded-lg border border-line bg-surface-subtle py-2.5 text-center text-xs font-bold text-ink hover:border-accent transition-colors"
+                >
+                  Lihat Kurikulum
+                </a>
+                {prog.isOpen && (
+                  <a
+                    href={`/ppdb?program=${prog.id}`}
+                    class="flex-1 rounded-lg bg-accent py-2.5 text-center text-xs font-extrabold text-accent-ink hover:bg-accent-hover transition-colors"
+                  >
+                    Daftar Sekarang
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</PublicLayout>

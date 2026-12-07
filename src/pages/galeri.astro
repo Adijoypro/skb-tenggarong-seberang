@@ -1,0 +1,27 @@
+---
+import PublicLayout from '@/layouts/PublicLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import GalleryGrid from '@/components/GalleryGrid';
+import { getDb } from '@/lib/db';
+
+const db = getDb();
+const [settings, gallery] = await Promise.all([db.getSettings(), db.getGallery()]);
+---
+
+<PublicLayout
+  title="Galeri Kegiatan"
+  description={`Dokumentasi kegiatan pelatihan, kesetaraan, PAUD, TBM, dan fasilitas ${settings.schoolName}.`}
+  transparentHeader={true}
+>
+  <PageHero
+    eyebrow="Dokumentasi Visual"
+    titlePrefix="Galeri"
+    titleAccent="Kegiatan SKB"
+    description={`Rekaman momen pembelajaran, praktik keterampilan vokasi, kegiatan komunitas, dan sarana belajar di ${settings.schoolName}.`}
+    imageUrl="/assets/herodepan.webp"
+  />
+
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <GalleryGrid items={gallery} client:load />
+  </section>
+</PublicLayout>
