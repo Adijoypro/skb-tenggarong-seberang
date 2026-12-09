@@ -92,7 +92,8 @@ const footerNavLinks = [
           <h3 class="font-heading text-xs font-bold uppercase tracking-[0.14em] text-on-band">Navigasi</h3>
           <a
             href="/login"
-            class="inline-flex min-h-[34px] items-center rounded-full border border-line-band bg-band-elevated px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-on-band hover:border-highlight hover:text-highlight transition-colors md:hidden"
+            data-astro-prefetch="tap"
+            class="touch-manipulation inline-flex min-h-[34px] items-center rounded-full border border-line-band bg-band-elevated px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-on-band hover:border-highlight hover:text-highlight active:scale-[0.96] active:bg-accent active:text-accent-ink transition-all md:hidden"
           >
             Portal Admin →
           </a>
@@ -102,7 +103,8 @@ const footerNavLinks = [
             <li>
               <a
                 href={item.href}
-                class="flex min-h-[42px] items-center justify-between gap-2 rounded-xl border border-line-band/70 bg-band-elevated/45 px-3 text-xs font-medium text-on-band/90 hover:border-highlight/60 hover:text-on-band active:bg-band-elevated transition-colors md:min-h-0 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:py-1.5 md:text-sm md:font-normal md:text-on-band-muted"
+                data-astro-prefetch="viewport"
+                class="touch-manipulation flex min-h-[42px] items-center justify-between gap-2 rounded-xl border border-line-band/70 bg-band-elevated/45 px-3 text-xs font-medium text-on-band/90 hover:border-highlight/60 hover:text-on-band active:scale-[0.97] active:border-highlight active:bg-band-elevated active:text-white transition-all md:min-h-0 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:py-1.5 md:text-sm md:font-normal md:text-on-band-muted md:active:scale-100"
               >
                 <span class="truncate">{item.label}</span>
                 <span aria-hidden="true" class="text-on-band-muted/70 text-xs md:hidden">›</span>
@@ -128,7 +130,8 @@ const footerNavLinks = [
             <li>
               <a
                 href={`/program/${prog.slug}`}
-                class="flex min-h-[42px] items-center justify-between gap-3 py-2 text-[13.5px] text-on-band/90 hover:text-on-band active:text-highlight transition-colors md:min-h-0 md:py-1.5 md:text-sm md:text-on-band-muted"
+                data-astro-prefetch="tap"
+                class="touch-manipulation flex min-h-[42px] items-center justify-between gap-3 rounded-lg px-1 py-2 text-[13.5px] text-on-band/90 hover:text-on-band active:scale-[0.98] active:bg-band-elevated/60 active:text-highlight transition-all md:min-h-0 md:rounded-none md:px-0 md:py-1.5 md:text-sm md:text-on-band-muted md:active:scale-100"
               >
                 <span class="leading-snug">{prog.title}</span>
                 <span aria-hidden="true" class="shrink-0 text-on-band-muted/60 md:hidden">›</span>

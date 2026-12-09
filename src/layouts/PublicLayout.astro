@@ -22,6 +22,15 @@ const {
 } = Astro.props;
 
 const db = getDb();
+const activePath = Astro.url.pathname;
+
+// Cache halaman publik statis/semi-statis di Edge CDN Vercel agar pindah halaman instan (~50ms),
+// tetap fresh otomatis via stale-while-revalidate (kecuali cek-status & ppdb yang real-time).
+const isRealtimePublicRoute = activePath.startsWith('/cek-status') || activePath.startsWith('/ppdb');
+if (!isRealtimePublicRoute && Astro.request.method === 'GET') {
+  Astro.response.headers.set('Cache-Control', 'public, s-maxage=30, stale-while-revalidate=180');
+}
+
 const [settings, programs, news] = await Promise.all([
   db.getSettings(),
   db.getPrograms(),
@@ -32,7 +41,6 @@ const defaultTheme = normalizeThemeId(settings.defaultTheme);
 const defaultDark = isDarkTheme(defaultTheme);
 const fullTitle = `${title} — ${settings.schoolName}`;
 const metaDesc = description || settings.tagline;
-const activePath = Astro.url.pathname;
 
 const searchItems: SearchItem[] = [
   ...programs.map((p) => ({
@@ -100,6 +108,13 @@ const searchItems: SearchItem[] = [
     </script>
   </head>
   <body class="min-h-screen flex flex-col bg-canvas text-ink antialiased overflow-x-hidden">
+    <!-- Instant Top Navigation Progress Bar (gives immediate 0ms feedback on every link tap) -->
+    <div
+      id="skb-nav-progress"
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-x-0 top-0 z-[120] h-[3px] origin-left scale-x-0 bg-accent opacity-0 shadow-[0_0_12px_var(--accent)] transition-opacity duration-150"
+    ></div>
+
     <Navbar
       activePath={activePath}
       settings={settings}
@@ -111,8 +126,50 @@ const searchItems: SearchItem[] = [
     </main>
     <Footer settings={settings} programs={programs} />
 
-    <!-- Lightweight GPU Scroll-Reveal Observer -->
+    <!-- Instant Navigation Progress Bar + Lightweight GPU Scroll-Reveal Observer -->
     <script is:inline>
+      function initNavProgress() {
+        if (window.__skbNavProgressBound) return;
+        window.__skbNavProgressBound = true;
+        let timer = null;
+        const getBar = () => document.getElementById('skb-nav-progress');
+
+        document.addEventListener('astro:before-preparation', () => {
+          const bar = getBar();
+          if (!bar) return;
+          clearTimeout(timer);
+          bar.style.transition = 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 100ms ease';
+          bar.style.opacity = '1';
+          bar.style.transform = 'scaleX(0.32)';
+          timer = setTimeout(() => {
+            const b = getBar();
+            if (b) {
+              b.style.transition = 'transform 900ms cubic-bezier(0.1, 0.7, 0.3, 1), opacity 100ms ease';
+              b.style.transform = 'scaleX(0.82)';
+            }
+          }, 160);
+        });
+
+        const finishBar = () => {
+          clearTimeout(timer);
+          const bar = getBar();
+          if (!bar) return;
+          bar.style.transition = 'transform 160ms ease-out, opacity 220ms ease 120ms';
+          bar.style.transform = 'scaleX(1)';
+          bar.style.opacity = '0';
+          setTimeout(() => {
+            const b = getBar();
+            if (b && b.style.opacity === '0') {
+              b.style.transition = 'none';
+              b.style.transform = 'scaleX(0)';
+            }
+          }, 360);
+        };
+
+        document.addEventListener('astro:after-swap', finishBar);
+        document.addEventListener('astro:page-load', finishBar);
+      }
+
       function initRevealObserver() {
         const els = document.querySelectorAll('[data-reveal]');
         if (!els.length) return;
@@ -133,6 +190,7 @@ const searchItems: SearchItem[] = [
         );
         els.forEach((el) => obs.observe(el));
       }
+      initNavProgress();
       initRevealObserver();
       document.addEventListener('astro:page-load', initRevealObserver);
     </script>

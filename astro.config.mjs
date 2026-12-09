@@ -16,6 +16,10 @@ const siteUrl =
 export default defineConfig({
   site: siteUrl,
   output: 'server',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'tap',
+  },
   security: {
     // Validasi same-origin ditangani secara host-aware di src/lib/http.ts agar multipart upload
     // tetap aman namun tidak gagal di localhost maupun domain preview Vercel.

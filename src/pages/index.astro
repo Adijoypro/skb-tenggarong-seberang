@@ -6,11 +6,13 @@ import { getDb } from '@/lib/db';
 import { buildWhatsappLink, formatDateId, getProgramCategoryLabel } from '@/lib/utils';
 
 const db = getDb();
-const all = await db.getAll();
-const { settings, programs, instructors, faqs } = all;
-const publishedNews = all.news
-  .filter((n) => n.status === 'published')
-  .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+const [settings, programs, publishedNews, instructors, faqs] = await Promise.all([
+  db.getSettings(),
+  db.getPrograms(),
+  db.getNews(false),
+  db.getInstructors(),
+  db.getFaqs(),
+]);
 
 const featuredNews = publishedNews.find((n) => n.featured) || publishedNews[0];
 const otherNews = publishedNews.filter((n) => n.id !== featuredNews?.id).slice(0, 3);

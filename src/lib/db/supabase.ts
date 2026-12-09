@@ -19,6 +19,41 @@ import { SEED_DATA } from './seed';
 
 let cachedAdminClient: SupabaseClient | null = null;
 
+// Short-lived in-memory read cache + in-flight deduplication so PublicLayout + Page
+// never fire duplicate Supabase REST roundtrips during the same page navigation.
+const READ_CACHE_TTL_MS = 15_000;
+const readCache = new Map<string, { value: unknown; expiresAt: number }>();
+const inflightReads = new Map<string, Promise<unknown>>();
+
+async function cachedRead<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
+  const now = Date.now();
+  const hit = readCache.get(key);
+  if (hit && hit.expiresAt > now) {
+    return hit.value as T;
+  }
+  const existing = inflightReads.get(key);
+  if (existing) {
+    return existing as Promise<T>;
+  }
+  const promise = fetcher()
+    .then((value) => {
+      readCache.set(key, { value, expiresAt: Date.now() + READ_CACHE_TTL_MS });
+      return value;
+    })
+    .finally(() => {
+      inflightReads.delete(key);
+    });
+  inflightReads.set(key, promise);
+  return promise;
+}
+
+function invalidateReadCache(...keys: string[]) {
+  for (const k of keys) {
+    readCache.delete(k);
+    inflightReads.delete(k);
+  }
+}
+
 function readEnv(name: string): string {
   const fromImport = (import.meta.env as Record<string, string | undefined>)[name];
   const fromProcess = process.env[name];
@@ -191,19 +226,23 @@ function mapMessage(row: Record<string, any>): ContactMessage {
 
 export const supabaseDb = {
   async getSettings(): Promise<SiteSettings> {
-    const sb = getSupabaseAdmin();
-    const { data } = await sb.from('site_settings').select('data').eq('id', 1).maybeSingle();
-    return { ...SEED_DATA.settings, ...((data?.data as Partial<SiteSettings>) ?? {}) };
+    return cachedRead('settings', async () => {
+      const sb = getSupabaseAdmin();
+      const { data } = await sb.from('site_settings').select('data').eq('id', 1).maybeSingle();
+      return { ...SEED_DATA.settings, ...((data?.data as Partial<SiteSettings>) ?? {}) };
+    });
   },
 
   async updateSettings(input: Partial<SiteSettings>): Promise<SiteSettings> {
     const sb = getSupabaseAdmin();
+    invalidateReadCache('settings');
     const current = await this.getSettings();
     const merged = { ...current, ...input };
     const { error } = await sb
       .from('site_settings')
       .upsert({ id: 1, data: merged, updated_at: new Date().toISOString() });
     if (error) throw new Error(error.message);
+    invalidateReadCache('settings');
     return merged;
   },
 
@@ -225,10 +264,12 @@ export const supabaseDb = {
   },
 
   async getPrograms(): Promise<Program[]> {
-    const sb = getSupabaseAdmin();
-    const { data, error } = await sb.from('programs').select('*').order('created_at', { ascending: false });
-    if (error) throw new Error(error.message);
-    return (data ?? []).map(mapProgram);
+    return cachedRead('programs', async () => {
+      const sb = getSupabaseAdmin();
+      const { data, error } = await sb.from('programs').select('*').order('created_at', { ascending: false });
+      if (error) throw new Error(error.message);
+      return (data ?? []).map(mapProgram);
+    });
   },
 
   async getProgramBySlug(slug: string): Promise<Program | null> {
@@ -263,6 +304,7 @@ export const supabaseDb = {
       .select('*')
       .single();
     if (error) throw new Error(error.message);
+    invalidateReadCache('programs');
     return mapProgram(data);
   },
 
@@ -286,20 +328,32 @@ export const supabaseDb = {
     if (input.featured !== undefined) payload.featured = input.featured;
     const { data, error } = await sb.from('programs').update(payload).eq('id', id).select('*').maybeSingle();
     if (error) throw new Error(error.message);
+    invalidateReadCache('programs');
     return data ? mapProgram(data) : null;
   },
 
   async deleteProgram(id: string): Promise<boolean> {
     const sb = getSupabaseAdmin();
     const { error } = await sb.from('programs').delete().eq('id', id);
+    invalidateReadCache('programs');
     return !error;
   },
 
   async getNews(includeDraft = false): Promise<NewsPost[]> {
+    if (!includeDraft) {
+      return cachedRead('news:published', async () => {
+        const sb = getSupabaseAdmin();
+        const { data, error } = await sb
+          .from('news_posts')
+          .select('*')
+          .eq('status', 'published')
+          .order('published_at', { ascending: false });
+        if (error) throw new Error(error.message);
+        return (data ?? []).map(mapNews);
+      });
+    }
     const sb = getSupabaseAdmin();
-    let query = sb.from('news_posts').select('*').order('published_at', { ascending: false });
-    if (!includeDraft) query = query.eq('status', 'published');
-    const { data, error } = await query;
+    const { data, error } = await sb.from('news_posts').select('*').order('published_at', { ascending: false });
     if (error) throw new Error(error.message);
     return (data ?? []).map(mapNews);
   },
@@ -336,6 +390,7 @@ export const supabaseDb = {
       .select('*')
       .single();
     if (error) throw new Error(error.message);
+    invalidateReadCache('news:published');
     return mapNews(data);
   },
 
@@ -355,12 +410,14 @@ export const supabaseDb = {
     if (input.featured !== undefined) payload.featured = input.featured;
     const { data, error } = await sb.from('news_posts').update(payload).eq('id', id).select('*').maybeSingle();
     if (error) throw new Error(error.message);
+    invalidateReadCache('news:published');
     return data ? mapNews(data) : null;
   },
 
   async deleteNews(id: string): Promise<boolean> {
     const sb = getSupabaseAdmin();
     const { error } = await sb.from('news_posts').delete().eq('id', id);
+    invalidateReadCache('news:published');
     return !error;
   },
 
@@ -424,6 +481,7 @@ export const supabaseDb = {
       .from('programs')
       .update({ enrolled_count: (prog.enrolled_count ?? 0) + 1 })
       .eq('id', prog.id);
+    invalidateReadCache('programs');
     return mapPpdb(data);
   },
 

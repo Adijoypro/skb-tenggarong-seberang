@@ -210,12 +210,12 @@ const isDrawerRoute = ['/profil', '/berita', '/galeri', '/informasi', '/cek-stat
       </button>
     </div>
     <div class="grid grid-cols-2 gap-2.5 text-sm font-semibold">
-      <a href="/profil" class="rounded-xl border border-line bg-surface-subtle px-4 py-3 text-ink">Profil Lembaga</a>
-      <a href="/berita" class="rounded-xl border border-line bg-surface-subtle px-4 py-3 text-ink">Berita & Info</a>
-      <a href="/galeri" class="rounded-xl border border-line bg-surface-subtle px-4 py-3 text-ink">Galeri Kegiatan</a>
-      <a href="/informasi" class="rounded-xl border border-line bg-surface-subtle px-4 py-3 text-ink">Kontak & Lokasi</a>
-      <a href="/cek-status" class="rounded-xl border border-accent/35 bg-accent-soft px-4 py-3 text-accent-soft-ink">Cek Status PPDB</a>
-      <a href="/login" class="rounded-xl border border-line bg-surface-subtle px-4 py-3 text-ink">Portal Admin</a>
+      <a href="/profil" data-astro-prefetch="viewport" class="touch-manipulation rounded-xl border border-line bg-surface-subtle px-4 py-3 text-ink active:scale-[0.97] transition-transform">Profil Lembaga</a>
+      <a href="/berita" data-astro-prefetch="viewport" class="touch-manipulation rounded-xl border border-line bg-surface-subtle px-4 py-3 text-ink active:scale-[0.97] transition-transform">Berita & Info</a>
+      <a href="/galeri" data-astro-prefetch="viewport" class="touch-manipulation rounded-xl border border-line bg-surface-subtle px-4 py-3 text-ink active:scale-[0.97] transition-transform">Galeri Kegiatan</a>
+      <a href="/informasi" data-astro-prefetch="viewport" class="touch-manipulation rounded-xl border border-line bg-surface-subtle px-4 py-3 text-ink active:scale-[0.97] transition-transform">Kontak & Lokasi</a>
+      <a href="/cek-status" data-astro-prefetch="tap" class="touch-manipulation rounded-xl border border-accent/35 bg-accent-soft px-4 py-3 text-accent-soft-ink active:scale-[0.97] transition-transform">Cek Status PPDB</a>
+      <a href="/login" data-astro-prefetch="tap" class="touch-manipulation rounded-xl border border-line bg-surface-subtle px-4 py-3 text-ink active:scale-[0.97] transition-transform">Portal Admin</a>
     </div>
   </div>
 </div>
