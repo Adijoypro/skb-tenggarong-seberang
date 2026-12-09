@@ -34,6 +34,10 @@ const isActive = (href: string) => {
   if (href === '/') return activePath === '/';
   return activePath.startsWith(href);
 };
+
+const isDrawerRoute = ['/profil', '/berita', '/galeri', '/informasi', '/cek-status'].some((p) =>
+  activePath.startsWith(p),
+);
 ---
 
 <!-- Top Institutional Utility Strip (Inner Pages Only — Keeps Flagship Hero Unobstructed) -->
@@ -126,7 +130,7 @@ const isActive = (href: string) => {
 
 <!-- Mobile Bottom Navigation -->
 <nav
-  class="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-surface/95 backdrop-blur-xl md:hidden"
+  class="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
   aria-label="Navigasi seluler"
 >
   <div class="grid h-16 grid-cols-4">
@@ -171,7 +175,9 @@ const isActive = (href: string) => {
       id="mobile-menu-toggle"
       aria-expanded="false"
       aria-controls="mobile-drawer"
-      class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-ink-muted cursor-pointer"
+      class={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold cursor-pointer ${
+        isDrawerRoute ? 'text-accent-soft-ink font-bold' : 'text-ink-muted'
+      }`}
     >
       <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="4" x2="20" y1="6" y2="6" />

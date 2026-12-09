@@ -13,21 +13,32 @@ const waUrl = buildWhatsappLink(
   settings.whatsapp,
   `Halo Admin ${settings.schoolName}, saya ingin bertanya mengenai informasi layanan dan pendaftaran.`,
 );
+
+const footerNavLinks = [
+  { href: '/', label: 'Beranda' },
+  { href: '/profil', label: 'Profil Lembaga' },
+  { href: '/program', label: 'Semua Program' },
+  { href: '/berita', label: 'Berita & Kalender' },
+  { href: '/galeri', label: 'Galeri Kegiatan' },
+  { href: '/ppdb', label: 'PPDB Online' },
+  { href: '/cek-status', label: 'Cek Status PPDB' },
+  { href: '/informasi', label: 'Kontak & Lokasi' },
+];
 ---
 
-<footer class="border-t border-line-band bg-band text-on-band-muted pb-24 md:pb-0">
-  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
+<footer class="border-t border-line-band bg-band text-on-band-muted pb-24 md:pb-10">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10 lg:grid-cols-12">
       <!-- Editorial Brand Lockup -->
-      <div class="lg:col-span-4 space-y-4">
-        <a href="/" class="flex items-center gap-3">
+      <div class="lg:col-span-4 space-y-4 border-b border-line-band/70 pb-7 md:border-b-0 md:pb-0">
+        <a href="/" class="inline-flex items-center gap-3">
           <img
             src="/assets/logo-mark.png"
             alt={`Logo ${settings.schoolName}`}
-            class="h-12 w-12 shrink-0 object-contain"
+            class="h-11 w-11 sm:h-12 sm:w-12 shrink-0 object-contain"
           />
           <div>
-            <p class="font-heading text-lg font-extrabold text-on-band leading-tight">{settings.schoolName}</p>
+            <p class="font-heading text-base sm:text-lg font-extrabold text-on-band leading-tight">{settings.schoolName}</p>
             <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-on-band-muted">
               Satuan Pendidikan Nonformal Negeri
             </p>
@@ -36,89 +47,124 @@ const waUrl = buildWhatsappLink(
         <p class="text-sm leading-relaxed">
           {settings.tagline}. Mengabdi untuk akses pendidikan sepanjang hayat di Kutai Kartanegara sejak {settings.foundedYear}.
         </p>
-        <div class="flex items-center gap-2 pt-1">
-          {settings.instagramUrl && (
-            <a
-              href={settings.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-              class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-band bg-band-elevated font-mono text-[11px] font-bold text-on-band hover:border-accent hover:bg-accent hover:text-accent-ink transition-colors"
-            >
-              IG
-            </a>
-          )}
-          {settings.facebookUrl && (
-            <a
-              href={settings.facebookUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Facebook"
-              class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-band bg-band-elevated font-mono text-[11px] font-bold text-on-band hover:border-accent hover:bg-accent hover:text-accent-ink transition-colors"
-            >
-              FB
-            </a>
-          )}
-          {settings.youtubeUrl && (
-            <a
-              href={settings.youtubeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="YouTube"
-              class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line-band bg-band-elevated font-mono text-[11px] font-bold text-on-band hover:border-accent hover:bg-accent hover:text-accent-ink transition-colors"
-            >
-              YT
-            </a>
-          )}
-        </div>
+        {(settings.instagramUrl || settings.facebookUrl || settings.youtubeUrl) && (
+          <div class="flex items-center gap-2 pt-1">
+            {settings.instagramUrl && (
+              <a
+                href={settings.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-band bg-band-elevated font-mono text-[11px] font-bold text-on-band hover:border-accent hover:bg-accent hover:text-accent-ink transition-colors"
+              >
+                IG
+              </a>
+            )}
+            {settings.facebookUrl && (
+              <a
+                href={settings.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-band bg-band-elevated font-mono text-[11px] font-bold text-on-band hover:border-accent hover:bg-accent hover:text-accent-ink transition-colors"
+              >
+                FB
+              </a>
+            )}
+            {settings.youtubeUrl && (
+              <a
+                href={settings.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-band bg-band-elevated font-mono text-[11px] font-bold text-on-band hover:border-accent hover:bg-accent hover:text-accent-ink transition-colors"
+              >
+                YT
+              </a>
+            )}
+          </div>
+        )}
       </div>
 
-      <!-- Programs -->
-      <div class="lg:col-span-3">
+      <!-- Services / Responsive 2-Column Mobile Grid -> Clean Vertical Desktop Stack -->
+      <div class="lg:col-span-2 lg:order-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-heading text-xs font-bold uppercase tracking-[0.14em] text-on-band">Navigasi</h3>
+          <a
+            href="/login"
+            class="inline-flex min-h-[34px] items-center rounded-full border border-line-band bg-band-elevated px-3 font-mono text-[10px] font-semibold uppercase tracking-wider text-on-band hover:border-highlight hover:text-highlight transition-colors md:hidden"
+          >
+            Portal Admin →
+          </a>
+        </div>
+        <ul class="mt-3.5 grid grid-cols-2 gap-2 md:mt-4 md:grid-cols-1 md:gap-0.5 text-sm">
+          {footerNavLinks.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="flex min-h-[42px] items-center justify-between gap-2 rounded-xl border border-line-band/70 bg-band-elevated/45 px-3 text-xs font-medium text-on-band/90 hover:border-highlight/60 hover:text-on-band active:bg-band-elevated transition-colors md:min-h-0 md:rounded-none md:border-0 md:bg-transparent md:px-0 md:py-1.5 md:text-sm md:font-normal md:text-on-band-muted"
+              >
+                <span class="truncate">{item.label}</span>
+                <span aria-hidden="true" class="text-on-band-muted/70 text-xs md:hidden">›</span>
+              </a>
+            </li>
+          ))}
+          <li class="hidden md:block">
+            <a
+              href="/login"
+              class="inline-flex items-center py-1.5 text-sm text-on-band-muted hover:text-on-band transition-colors"
+            >
+              Portal Admin
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Programs (Full-width touch rows on mobile) -->
+      <div class="lg:col-span-3 lg:order-2">
         <h3 class="font-heading text-xs font-bold uppercase tracking-[0.14em] text-on-band">Program Belajar</h3>
-        <ul class="mt-4 space-y-2.5 text-sm">
+        <ul class="mt-3 divide-y divide-line-band/50 md:mt-4 md:divide-y-0 md:space-y-0.5 text-sm">
           {programs.slice(0, 6).map((prog) => (
             <li>
-              <a href={`/program/${prog.slug}`} class="hover:text-on-band transition-colors">
-                {prog.title}
+              <a
+                href={`/program/${prog.slug}`}
+                class="flex min-h-[42px] items-center justify-between gap-3 py-2 text-[13.5px] text-on-band/90 hover:text-on-band active:text-highlight transition-colors md:min-h-0 md:py-1.5 md:text-sm md:text-on-band-muted"
+              >
+                <span class="leading-snug">{prog.title}</span>
+                <span aria-hidden="true" class="shrink-0 text-on-band-muted/60 md:hidden">›</span>
               </a>
             </li>
           ))}
         </ul>
       </div>
 
-      <!-- Services -->
-      <div class="lg:col-span-2">
-        <h3 class="font-heading text-xs font-bold uppercase tracking-[0.14em] text-on-band">Navigasi</h3>
-        <ul class="mt-4 space-y-2.5 text-sm">
-          <li><a href="/profil" class="hover:text-on-band transition-colors">Profil Lembaga</a></li>
-          <li><a href="/berita" class="hover:text-on-band transition-colors">Berita & Kalender</a></li>
-          <li><a href="/galeri" class="hover:text-on-band transition-colors">Galeri Kegiatan</a></li>
-          <li><a href="/ppdb" class="hover:text-on-band transition-colors">PPDB Online</a></li>
-          <li><a href="/cek-status" class="hover:text-on-band transition-colors">Cek Status PPDB</a></li>
-          <li><a href="/login" class="hover:text-on-band transition-colors">Portal Admin</a></li>
-        </ul>
-      </div>
-
       <!-- Contact -->
-      <div class="lg:col-span-3">
+      <div class="lg:col-span-3 lg:order-4 rounded-2xl border border-line-band/80 bg-band-elevated/45 p-4 md:rounded-none md:border-0 md:bg-transparent md:p-0">
         <h3 class="font-heading text-xs font-bold uppercase tracking-[0.14em] text-on-band">Sekretariat</h3>
-        <dl class="mt-4 space-y-3 text-sm">
+        <dl class="mt-3.5 space-y-3 text-sm md:mt-4">
           <div>
-            <dt class="text-[10px] font-bold uppercase tracking-wider text-highlight">Alamat</dt>
-            <dd class="mt-0.5 leading-relaxed">{settings.address}</dd>
+            <dt class="font-mono text-[10px] font-bold uppercase tracking-wider text-highlight">Alamat</dt>
+            <dd class="mt-1 leading-relaxed text-[13.5px] md:text-sm">{settings.address}</dd>
           </div>
           <div>
-            <dt class="text-[10px] font-bold uppercase tracking-wider text-highlight">Jam Layanan</dt>
-            <dd class="mt-0.5">{settings.operatingHours}</dd>
+            <dt class="font-mono text-[10px] font-bold uppercase tracking-wider text-highlight">Jam Layanan</dt>
+            <dd class="mt-1 text-[13.5px] md:text-sm">{settings.operatingHours}</dd>
           </div>
           <div>
-            <dt class="text-[10px] font-bold uppercase tracking-wider text-highlight">Kontak Resmi</dt>
-            <dd class="mt-0.5 space-y-0.5">
-              <a href={waUrl} target="_blank" rel="noopener noreferrer" class="block hover:text-on-band">
+            <dt class="font-mono text-[10px] font-bold uppercase tracking-wider text-highlight">Kontak Resmi</dt>
+            <dd class="mt-1 space-y-1">
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex min-h-[38px] items-center text-[13.5px] font-medium text-on-band/95 hover:text-highlight transition-colors md:min-h-0 md:py-0.5 md:text-sm md:font-normal md:text-on-band-muted md:hover:text-on-band"
+              >
                 {settings.phone}
               </a>
-              <a href={`mailto:${settings.email}`} class="block break-all hover:text-on-band">
+              <a
+                href={`mailto:${settings.email}`}
+                class="flex min-h-[38px] items-center break-all text-[13.5px] font-medium text-on-band/95 hover:text-highlight transition-colors md:min-h-0 md:py-0.5 md:text-sm md:font-normal md:text-on-band-muted md:hover:text-on-band"
+              >
                 {settings.email}
               </a>
             </dd>
@@ -127,15 +173,15 @@ const waUrl = buildWhatsappLink(
       </div>
     </div>
 
-    <div class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-line-band pt-6 text-xs sm:flex-row">
-      <p>&copy; {currentYear} {settings.schoolName}. Seluruh hak cipta dilindungi.</p>
+    <div class="mt-9 flex flex-col items-center justify-between gap-2 border-t border-line-band pt-6 text-xs sm:flex-row md:mt-12">
+      <p class="text-center sm:text-left">&copy; {currentYear} {settings.schoolName}. Seluruh hak cipta dilindungi.</p>
       <p class="text-center sm:text-right">
         Dikembangkan oleh{' '}
         <a
           href="https://adijoyportfolio.vercel.app"
           target="_blank"
           rel="noopener noreferrer"
-          class="font-semibold text-on-band underline decoration-on-band/30 underline-offset-4 hover:decoration-on-band transition-colors"
+          class="inline-flex min-h-[36px] items-center font-semibold text-on-band underline decoration-on-band/30 underline-offset-4 hover:decoration-on-band transition-colors md:min-h-0"
         >
           codejoy | Adi Saputra, S.Kom
         </a>
