@@ -21,6 +21,7 @@ export const GET: APIRoute = async ({ cookies }) => {
     'Program Pilihan',
     'Status',
     'Catatan Admin',
+    'Lampiran Berkas',
     'Waktu Daftar',
   ];
 
@@ -37,6 +38,7 @@ export const GET: APIRoute = async ({ cookies }) => {
     r.programTitle,
     r.status,
     r.adminNote,
+    r.attachmentUrl || '',
     r.createdAt,
   ]);
 

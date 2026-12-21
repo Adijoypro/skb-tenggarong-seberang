@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   CheckCircle2,
   Printer,
@@ -8,9 +8,14 @@ import {
   Loader2,
   Copy,
   Check,
+  Upload,
+  FileText,
+  X,
+  QrCode,
 } from 'lucide-react';
 import type { PpdbRegistration, Program } from '@/lib/types';
 import { buildWhatsappLink, formatDateId } from '@/lib/utils';
+import QrCodeSvg from './QrCodeSvg';
 
 interface Props {
   programs: Program[];
@@ -37,6 +42,11 @@ export default function PpdbForm({
   schoolName,
 }: Props) {
   const openPrograms = programs.filter((p) => p.isOpen);
+  const firstAvailableProgram =
+    openPrograms.find((p) => p.id === defaultProgramId && (p.quota <= 0 || p.enrolledCount < p.quota)) ||
+    openPrograms.find((p) => p.quota <= 0 || p.enrolledCount < p.quota) ||
+    openPrograms[0];
+
   const [form, setForm] = useState({
     fullName: '',
     nik: '',
@@ -46,13 +56,44 @@ export default function PpdbForm({
     email: '',
     address: '',
     lastEducation: 'SMP / Paket B',
-    programId: defaultProgramId || openPrograms[0]?.id || '',
+    programId: firstAvailableProgram?.id || '',
     notes: '',
+    attachmentUrl: '',
+    attachmentName: '',
   });
+  const [uploadingFile, setUploadingFile] = useState(false);
+  const [uploadError, setUploadError] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState<PpdbRegistration | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+
+  const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadError('');
+    setUploadingFile(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/ppdb/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        setUploadError(data.error || 'Gagal mengunggah berkas.');
+      } else {
+        setForm((prev) => ({
+          ...prev,
+          attachmentUrl: data.url,
+          attachmentName: `${data.fileName} (${data.fileSize})`,
+        }));
+      }
+    } catch {
+      setUploadError('Koneksi gagal saat mengunggah berkas.');
+    } finally {
+      setUploadingFile(false);
+      e.target.value = '';
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -111,7 +152,10 @@ export default function PpdbForm({
   }
 
   if (submitted) {
-    const waText = `Halo Admin ${schoolName}, saya telah mendaftar PPDB Online.\n\nKode Registrasi: ${submitted.registrationCode}\nNama: ${submitted.fullName}\nProgram: ${submitted.programTitle}\n\nMohon info jadwal verifikasi berkas. Terima kasih.`;
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://skbtenggarongseberang.vercel.app';
+    const verifyUrl = `${origin}/cek-status?q=${encodeURIComponent(submitted.registrationCode)}`;
+    const waText = `Halo Admin ${schoolName}, saya telah mendaftar PPDB Online.\n\nKode Registrasi: ${submitted.registrationCode}\nNama: ${submitted.fullName}\nProgram: ${submitted.programTitle}\nLink Verifikasi: ${verifyUrl}\n\nMohon info jadwal verifikasi berkas. Terima kasih.`;
+
     return (
       <div className="skb-card overflow-hidden rounded-2xl border-2 border-accent/50">
         {/* Institutional Digital Pass Masthead */}
@@ -133,25 +177,43 @@ export default function PpdbForm({
           </div>
         </div>
 
-        {/* Perforated Ticket Body */}
+        {/* Perforated Ticket Body + Scannable QR Verification */}
         <div className="p-6 sm:p-8 space-y-6">
-          <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-dashed border-accent/60 bg-accent-soft p-5 sm:flex-row sm:items-center">
-            <div>
+          <div className="flex flex-col items-center justify-between gap-5 rounded-2xl border border-dashed border-accent/60 bg-accent-soft p-5 sm:flex-row">
+            <div className="w-full sm:w-auto text-center sm:text-left">
               <p className="text-[11px] font-bold uppercase tracking-wider text-accent-soft-ink">
                 Nomor Registrasi Resmi
               </p>
               <p className="mt-1 font-heading text-3xl font-extrabold tracking-tight text-ink tabular-nums">
                 {submitted.registrationCode}
               </p>
+              <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-ink-secondary">
+                <QrCode className="h-3.5 w-3.5 text-accent" />
+                Scan QR di samping untuk cek status resmi via HP
+              </p>
+              <div className="mt-3 no-print">
+                <button
+                  type="button"
+                  onClick={() => copyCode(submitted.registrationCode)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-bold text-ink hover:border-accent transition-colors cursor-pointer"
+                >
+                  {copiedCode ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedCode ? 'Kode Tersalin!' : 'Salin Kode'}
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => copyCode(submitted.registrationCode)}
-              className="no-print inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-bold text-ink hover:border-accent transition-colors cursor-pointer"
-            >
-              {copiedCode ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-              {copiedCode ? 'Kode Tersalin!' : 'Salin Kode'}
-            </button>
+
+            <div className="flex flex-col items-center shrink-0">
+              <QrCodeSvg
+                value={verifyUrl}
+                size={124}
+                label={`QR Verifikasi ${submitted.registrationCode}`}
+                className="border border-line"
+              />
+              <span className="mt-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                Scan Verifikasi
+              </span>
+            </div>
           </div>
 
           {/* 3-Stage Progress Stepper */}
@@ -187,10 +249,29 @@ export default function PpdbForm({
               <dt className="text-xs text-ink-muted">Tanggal Registrasi</dt>
               <dd className="mt-0.5 font-semibold text-ink">{formatDateId(submitted.createdAt)}</dd>
             </div>
+            {submitted.attachmentUrl && (
+              <div className="rounded-xl border border-line bg-surface-subtle p-3.5 sm:col-span-2">
+                <dt className="text-xs text-ink-muted">Lampiran Berkas Digital</dt>
+                <dd className="mt-1 flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                    <FileText className="h-3.5 w-3.5" />
+                    {submitted.attachmentName || 'Berkas Terlampir'}
+                  </span>
+                  <a
+                    href={submitted.attachmentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="no-print text-xs font-bold text-accent-soft-ink hover:underline"
+                  >
+                    Lihat File →
+                  </a>
+                </dd>
+              </div>
+            )}
           </dl>
 
           <p className="text-xs leading-relaxed text-ink-muted">
-            Simpan atau cetak kartu ini. Siapkan fotokopi KTP/KK, ijazah terakhir, dan pas foto 3×4 (3 lembar) untuk proses verifikasi di sekretariat SKB.
+            Simpan atau cetak kartu ini. Tunjukkan QR Code di atas saat verifikasi berkas fisik (fotokopi KTP/KK, ijazah terakhir, dan pas foto 3×4 sebanyak 3 lembar) di sekretariat SKB.
           </p>
 
           <div className="no-print flex flex-wrap gap-3 border-t border-line pt-4">
@@ -253,11 +334,15 @@ export default function PpdbForm({
             onChange={(e) => setForm({ ...form, programId: e.target.value })}
             className="mt-1.5 w-full rounded-xl border border-line bg-surface-subtle px-4 py-3 text-sm text-ink focus:border-accent focus:outline-none"
           >
-            {openPrograms.map((prog) => (
-              <option key={prog.id} value={prog.id}>
-                {prog.title} — {prog.feeLabel} (Sisa kuota: {Math.max(0, prog.quota - prog.enrolledCount)})
-              </option>
-            ))}
+            {openPrograms.map((prog) => {
+              const remaining = Math.max(0, prog.quota - prog.enrolledCount);
+              const isFull = prog.quota > 0 && remaining === 0;
+              return (
+                <option key={prog.id} value={prog.id} disabled={isFull}>
+                  {prog.title} — {prog.feeLabel} {isFull ? '(Kuota Penuh)' : `(Sisa kuota: ${remaining})`}
+                </option>
+              );
+            })}
           </select>
         </div>
 
@@ -386,6 +471,66 @@ export default function PpdbForm({
           />
         </div>
 
+        {/* Optional Document Upload (KK / KTP / Ijazah) */}
+        <div className="sm:col-span-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-ink-muted">
+            Upload Berkas Pendukung — Foto KK / KTP / Ijazah (Opsional)
+          </label>
+          <p className="mt-1 text-xs text-ink-muted">
+            Mempercepat verifikasi awal tim admisi. Format JPG, PNG, WebP, atau PDF maksimal 5 MB.
+          </p>
+
+          {form.attachmentUrl ? (
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <FileText className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-bold text-ink">{form.attachmentName}</p>
+                  <a
+                    href={form.attachmentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-semibold text-accent-soft-ink hover:underline"
+                  >
+                    Pratinjau berkas terunggah →
+                  </a>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setForm((prev) => ({ ...prev, attachmentUrl: '', attachmentName: '' }))}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-ink-muted hover:text-rose-600 cursor-pointer"
+                title="Hapus lampiran"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <label className="mt-2.5 flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong bg-surface-subtle/70 px-4 py-5 text-center hover:border-accent transition-colors">
+              {uploadingFile ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin text-accent" />
+                  <span className="text-xs font-semibold text-ink">Mengunggah berkas...</span>
+                </>
+              ) : (
+                <>
+                  <Upload className="h-5 w-5 text-accent" />
+                  <span className="text-xs font-bold text-ink">Klik untuk pilih foto / PDF berkas</span>
+                  <span className="text-[11px] text-ink-muted">Boleh dilewati dan dibawa saat verifikasi offline</span>
+                </>
+              )}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                disabled={uploadingFile}
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+            </label>
+          )}
+          {uploadError && <p className="mt-1.5 text-xs font-semibold text-rose-600">{uploadError}</p>}
+        </div>
+
         <div className="sm:col-span-2">
           <label htmlFor="ppdb-notes" className="block text-xs font-bold uppercase tracking-wider text-ink-muted">
             Catatan Tambahan / Pilihan Jadwal (Opsional)
@@ -407,7 +552,7 @@ export default function PpdbForm({
         </p>
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || uploadingFile}
           className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-accent px-7 text-sm font-extrabold text-accent-ink hover:bg-accent-hover disabled:opacity-60 transition-colors shadow-sm cursor-pointer"
         >
           {loading ? (
@@ -416,7 +561,7 @@ export default function PpdbForm({
               Memproses...
             </>
           ) : (
-            'Kirim & Terbitkan Kartu Daftar →'
+            'Kirim & Terbitkan Kartu QR →'
           )}
         </button>
       </div>

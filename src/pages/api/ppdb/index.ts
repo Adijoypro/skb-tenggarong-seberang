@@ -24,6 +24,8 @@ export const POST: APIRoute = async ({ request }) => {
     const created = await db.createPpdb(parsed.data);
     return jsonResponse({ ok: true, registration: created }, 201);
   } catch (err) {
-    return errorResponse(err instanceof Error ? err.message : 'Gagal menyimpan pendaftaran PPDB.', 400);
+    const msg = err instanceof Error ? err.message : 'Gagal menyimpan pendaftaran PPDB.';
+    const status = /sudah terdaftar|sudah penuh|sedang ditutup/i.test(msg) ? 409 : 400;
+    return errorResponse(msg, status);
   }
 };

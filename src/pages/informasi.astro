@@ -3,9 +3,10 @@ import PublicLayout from '@/layouts/PublicLayout.astro';
 import PageHero from '@/components/PageHero.astro';
 import ContactForm from '@/components/ContactForm';
 import { getDb } from '@/lib/db';
-import { buildWhatsappLink } from '@/lib/utils';
+import { buildWhatsappLink, formatShortDateId } from '@/lib/utils';
 
-const settings = await getDb().getSettings();
+const db = getDb();
+const [settings, documents] = await Promise.all([db.getSettings(), db.getDocuments(false)]);
 const waUrl = buildWhatsappLink(
   settings.whatsapp,
   `Halo Admin ${settings.schoolName}, saya ingin bertanya mengenai informasi layanan SKB.`,
@@ -98,5 +99,66 @@ const waUrl = buildWhatsappLink(
         />
       </div>
     )}
+
+    {/* Pusat Unduhan Dokumen Resmi */}
+    <section id="unduhan" class="mt-14 scroll-mt-24 border-t border-line pt-12">
+      <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div>
+          <p class="skb-eyebrow">Pusat Unduhan Resmi</p>
+          <h2 class="mt-2 font-heading text-2xl font-extrabold text-ink sm:text-3xl">
+            Dokumen, Brosur &amp; <span class="skb-editorial-italic font-normal text-accent">Formulir</span>
+          </h2>
+          <p class="mt-1.5 text-sm text-ink-secondary">
+            Unduh brosur PPDB, formulir pendaftaran offline, kalender akademik, dan panduan layanan SKB.
+          </p>
+        </div>
+        <a href="/unduhan" class="skb-link-underline shrink-0 text-xs font-bold text-accent-soft-ink">
+          Buka Halaman Unduhan Penuh →
+        </a>
+      </div>
+
+      {documents.length === 0 ? (
+        <div class="skb-card mt-6 rounded-2xl p-8 text-center">
+          <p class="font-heading text-base font-bold text-ink">Belum Ada Dokumen Publik yang Diunggah</p>
+          <p class="mt-1 text-xs text-ink-muted">
+            Admin SKB dapat mengunggah Brosur PPDB, Formulir PDF, atau Jadwal Belajar melalui Dashboard Admin → Pusat Unduhan.
+          </p>
+        </div>
+      ) : (
+        <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {documents.slice(0, 6).map((doc) => (
+            <article class="skb-card skb-card-interactive flex flex-col justify-between rounded-2xl p-5">
+              <div>
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono font-bold text-accent-soft-ink">
+                    {doc.category}
+                  </span>
+                  {doc.fileSize && (
+                    <span class="font-mono text-ink-muted">{doc.fileSize}</span>
+                  )}
+                </div>
+                <h3 class="mt-3 font-heading text-base font-bold text-ink">{doc.title}</h3>
+                {doc.description && (
+                  <p class="mt-1.5 text-xs leading-relaxed text-ink-secondary">{doc.description}</p>
+                )}
+              </div>
+              <div class="mt-5 flex items-center justify-between border-t border-line pt-3.5">
+                <span class="font-mono text-[11px] text-ink-muted">
+                  Diperbarui {formatShortDateId(doc.updatedAt)}
+                </span>
+                <a
+                  href={doc.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-extrabold text-accent-ink hover:bg-accent-hover transition-colors"
+                >
+                  Unduh ↓
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
   </section>
 </PublicLayout>

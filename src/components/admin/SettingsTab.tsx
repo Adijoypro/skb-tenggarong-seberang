@@ -12,8 +12,14 @@ interface Props {
 export default function SettingsTab({ settings, onRefresh, onToast }: Props) {
   const [form, setForm] = useState<SiteSettings>({
     ...settings,
+    accreditation: settings.accreditation ?? 'Akreditasi A',
+    npsn: settings.npsn ?? '',
+    history: settings.history ?? '',
+    vision: settings.vision ?? '',
+    missions: Array.isArray(settings.missions) ? settings.missions : [],
     defaultTheme: normalizeThemeId(settings.defaultTheme),
   });
+  const [missionsText, setMissionsText] = useState((settings.missions ?? []).join('\n'));
   const [saving, setSaving] = useState(false);
 
   const previewTheme = (id: ThemeId) => {
@@ -39,10 +45,17 @@ export default function SettingsTab({ settings, onRefresh, onToast }: Props) {
     e.preventDefault();
     setSaving(true);
     try {
+      const payload: SiteSettings = {
+        ...form,
+        missions: missionsText
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean),
+      };
       const res = await fetch('/api/admin/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal menyimpan pengaturan');
@@ -268,6 +281,26 @@ export default function SettingsTab({ settings, onRefresh, onToast }: Props) {
             />
           </div>
           <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Status Akreditasi</label>
+            <input
+              type="text"
+              value={form.accreditation}
+              onChange={(e) => setForm({ ...form, accreditation: e.target.value })}
+              placeholder="Contoh: Akreditasi A"
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">NPSN (Opsional)</label>
+            <input
+              type="text"
+              value={form.npsn}
+              onChange={(e) => setForm({ ...form, npsn: e.target.value })}
+              placeholder="Nomor Pokok Sekolah Nasional"
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 font-mono text-ink tabular-nums"
+            />
+          </div>
+          <div>
             <label className="block text-xs font-bold uppercase text-ink-muted">Tahun Berdiri</label>
             <input
               type="number"
@@ -322,6 +355,50 @@ export default function SettingsTab({ settings, onRefresh, onToast }: Props) {
               value={form.headmasterWelcome}
               onChange={(e) => setForm({ ...form, headmasterWelcome: e.target.value })}
               className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Sejarah, Visi & Misi Dinamis */}
+      <div className="skb-card rounded-2xl p-6 space-y-4 text-sm">
+        <div>
+          <h3 className="font-heading text-lg font-bold text-ink">Profil Lembaga: Sejarah, Visi &amp; Misi</h3>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Tampil otomatis di halaman <strong>Profil Lembaga</strong>. Pisahkan paragraf sejarah dengan baris kosong, dan tulis 1 poin misi per baris.
+          </p>
+        </div>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Sejarah Singkat Lembaga</label>
+            <textarea
+              rows={5}
+              value={form.history}
+              onChange={(e) => setForm({ ...form, history: e.target.value })}
+              placeholder="Ceritakan sejarah berdiri dan perkembangan SKB..."
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink leading-relaxed"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Visi Lembaga</label>
+            <textarea
+              rows={2}
+              value={form.vision}
+              onChange={(e) => setForm({ ...form, vision: e.target.value })}
+              placeholder="Menjadi pusat pendidikan nonformal unggulan..."
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">
+              Misi Lembaga (1 baris = 1 poin misi)
+            </label>
+            <textarea
+              rows={4}
+              value={missionsText}
+              onChange={(e) => setMissionsText(e.target.value)}
+              placeholder="Menyelenggarakan program pendidikan kesetaraan...&#10;Menyediakan pelatihan kecakapan hidup..."
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 text-ink leading-relaxed"
             />
           </div>
         </div>

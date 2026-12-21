@@ -19,6 +19,8 @@ export const ppdbCreateSchema = z.object({
   lastEducation: z.string().trim().min(2, 'Pendidikan terakhir wajib dipilih').max(80),
   programId: z.string().trim().min(1, 'Program pilihan wajib dipilih'),
   notes: z.string().trim().max(500).optional().default(''),
+  attachmentUrl: z.string().trim().max(500).optional().default(''),
+  attachmentName: z.string().trim().max(160).optional().default(''),
 });
 
 export const ppdbStatusUpdateSchema = z.object({
@@ -34,6 +36,8 @@ export const ppdbStatusUpdateSchema = z.object({
   lastEducation: z.string().trim().min(2).max(80).optional(),
   programId: z.string().trim().min(1).optional(),
   notes: z.string().trim().max(500).optional(),
+  attachmentUrl: z.string().trim().max(500).optional(),
+  attachmentName: z.string().trim().max(160).optional(),
 });
 
 export const studentUpsertSchema = z.object({
@@ -124,10 +128,35 @@ export const galleryUpsertSchema = z.object({
 
 export const galleryCreateSchema = galleryUpsertSchema;
 
+export const documentUpsertSchema = z.object({
+  title: z.string().trim().min(3, 'Judul dokumen minimal 3 karakter').max(160),
+  category: z.enum(['Brosur PPDB', 'Formulir', 'Kalender & Jadwal', 'Panduan', 'SK & Regulasi']),
+  description: z.string().trim().max(400).optional().default(''),
+  fileUrl: z.string().trim().min(1, 'URL / file dokumen wajib diisi').max(600),
+  fileSize: z.string().trim().max(40).optional().default(''),
+  published: z.boolean().default(true),
+});
+
+export const testimonialUpsertSchema = z.object({
+  name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(120),
+  role: z.string().trim().min(2, 'Peran/status minimal 2 karakter').max(100),
+  programName: z.string().trim().min(2, 'Nama program minimal 2 karakter').max(120),
+  graduationYear: z.string().trim().max(15).optional().default(''),
+  quote: z.string().trim().min(15, 'Testimoni minimal 15 karakter').max(600),
+  photoUrl: z.string().trim().max(500).optional().default(''),
+  featured: z.boolean().default(false),
+  published: z.boolean().default(true),
+});
+
 export const settingsUpdateSchema = z.object({
   schoolName: z.string().trim().min(3).max(150),
   shortName: z.string().trim().min(2).max(40),
   tagline: z.string().trim().min(5).max(200),
+  accreditation: z.string().trim().max(60).optional().default('Akreditasi A'),
+  npsn: z.string().trim().max(30).optional().default(''),
+  history: z.string().trim().min(10).max(4000).optional().default(''),
+  vision: z.string().trim().min(10).max(1000).optional().default(''),
+  missions: z.array(z.string().trim().min(3).max(400)).max(12).optional().default([]),
   headmasterName: z.string().trim().min(3).max(120),
   headmasterTitle: z.string().trim().min(3).max(120),
   headmasterQuote: z.string().trim().min(5).max(300),

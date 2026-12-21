@@ -8,11 +8,17 @@ export type GalleryCategory = 'Pelatihan' | 'Kegiatan' | 'PAUD' | 'TBM' | 'Fasil
 export type InstructorStatus = 'aktif' | 'cuti' | 'nonaktif';
 export type StudentStatus = 'aktif' | 'lulus' | 'cuti' | 'nonaktif';
 export type MessageStatus = 'unread' | 'read' | 'replied';
+export type DocumentCategory = 'Brosur PPDB' | 'Formulir' | 'Kalender & Jadwal' | 'Panduan' | 'SK & Regulasi';
 
 export interface SiteSettings {
   schoolName: string;
   shortName: string;
   tagline: string;
+  accreditation: string;
+  npsn: string;
+  history: string;
+  vision: string;
+  missions: string[];
   headmasterName: string;
   headmasterTitle: string;
   headmasterQuote: string;
@@ -87,6 +93,8 @@ export interface PpdbRegistration {
   programId: string;
   programTitle: string;
   notes: string;
+  attachmentUrl: string;
+  attachmentName: string;
   status: PpdbStatus;
   adminNote: string;
   createdAt: string;
@@ -159,6 +167,31 @@ export interface ContactMessage {
   createdAt: string;
 }
 
+export interface PublicDocument {
+  id: string;
+  title: string;
+  category: DocumentCategory;
+  description: string;
+  fileUrl: string;
+  fileSize: string;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Testimonial {
+  id: string;
+  name: string;
+  role: string;
+  programName: string;
+  graduationYear: string;
+  quote: string;
+  photoUrl: string;
+  featured: boolean;
+  published: boolean;
+  createdAt: string;
+}
+
 export interface SkbDatabase {
   settings: SiteSettings;
   programs: Program[];
@@ -170,6 +203,8 @@ export interface SkbDatabase {
   calendar: CalendarEvent[];
   faqs: FaqItem[];
   messages: ContactMessage[];
+  documents: PublicDocument[];
+  testimonials: Testimonial[];
 }
 
 export interface DashboardStats {
@@ -183,6 +218,8 @@ export interface DashboardStats {
   publishedNews: number;
   totalInstructors: number;
   totalGallery: number;
+  totalDocuments: number;
+  totalTestimonials: number;
   unreadMessages: number;
   dataSource: 'supabase' | 'local';
 }

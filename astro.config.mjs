@@ -11,7 +11,7 @@ const siteUrl =
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : process.env.VERCEL_URL
       ? `https://${process.env.VERCEL_URL}`
-      : 'https://skbtenggarongseberang.sch.id');
+      : 'https://skbtenggarongseberang.vercel.app');
 
 export default defineConfig({
   site: siteUrl,

@@ -2,15 +2,50 @@
 import PublicLayout from '@/layouts/PublicLayout.astro';
 import ArticleReadingBar from '@/components/ArticleReadingBar';
 import { getDb } from '@/lib/db';
-import { formatDateId } from '@/lib/utils';
+import { formatDateId, resolveSiteOrigin } from '@/lib/utils';
 
 const slug = Astro.params.slug || '';
 const db = getDb();
-const [post, allNews] = await Promise.all([db.getNewsBySlug(slug, false), db.getNews(false)]);
+const [post, allNews, settings] = await Promise.all([
+  db.getNewsBySlug(slug, false),
+  db.getNews(false),
+  db.getSettings(),
+]);
 
 if (!post) {
   return Astro.redirect('/berita');
 }
+
+const siteOrigin = resolveSiteOrigin(Astro.request, Astro.url, Astro.site);
+const articleImage = post.coverImage.startsWith('http')
+  ? post.coverImage
+  : `${siteOrigin}${post.coverImage.startsWith('/') ? post.coverImage : `/${post.coverImage}`}`;
+
+const newsArticleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: post.title,
+  description: post.excerpt,
+  image: [articleImage],
+  datePublished: post.publishedAt,
+  dateModified: post.updatedAt || post.publishedAt,
+  author: {
+    '@type': 'Person',
+    name: post.author,
+  },
+  publisher: {
+    '@type': 'EducationalOrganization',
+    name: settings.schoolName,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteOrigin}/assets/logo-mark.png`,
+    },
+  },
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': `${siteOrigin}/berita/${post.slug}`,
+  },
+};
 
 const paragraphs = post.content
   .split(/\n\s*\n/)
@@ -20,7 +55,13 @@ const readMinutes = Math.max(1, Math.ceil(post.content.trim().split(/\s+/).lengt
 const related = allNews.filter((n) => n.id !== post.id).slice(0, 3);
 ---
 
-<PublicLayout title={post.title} description={post.excerpt} ogImage={post.coverImage}>
+<PublicLayout
+  title={post.title}
+  description={post.excerpt}
+  ogImage={post.coverImage}
+  ogType="article"
+  jsonLd={newsArticleSchema}
+>
   <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
     <a href="/berita" class="skb-link-underline text-xs font-bold text-accent-soft-ink">
       ← Kembali ke Berita & Pengumuman

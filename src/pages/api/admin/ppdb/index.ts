@@ -13,7 +13,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     if (!parsed.success) {
       return errorResponse(parsed.error.issues[0]?.message || 'Data pendaftar tidak valid.', 400);
     }
-    const created = await getDb().createPpdb(parsed.data);
+    const created = await getDb().createPpdb(parsed.data, { allowClosed: true });
     return jsonResponse({ ok: true, registration: created }, 201);
   } catch (err) {
     return errorResponse(err instanceof Error ? err.message : 'Gagal menambah pendaftar.', 400);

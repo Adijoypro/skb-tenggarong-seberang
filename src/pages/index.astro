@@ -6,12 +6,13 @@ import { getDb } from '@/lib/db';
 import { buildWhatsappLink, formatDateId, getProgramCategoryLabel } from '@/lib/utils';
 
 const db = getDb();
-const [settings, programs, publishedNews, instructors, faqs] = await Promise.all([
+const [settings, programs, publishedNews, instructors, faqs, testimonials] = await Promise.all([
   db.getSettings(),
   db.getPrograms(),
   db.getNews(false),
   db.getInstructors(),
   db.getFaqs(),
+  db.getTestimonials(false),
 ]);
 
 const featuredNews = publishedNews.find((n) => n.featured) || publishedNews[0];
@@ -19,10 +20,27 @@ const otherNews = publishedNews.filter((n) => n.id !== featuredNews?.id).slice(0
 const openProgramsCount = programs.filter((p) => p.isOpen).length;
 const experienceYears = Math.max(1, new Date().getFullYear() - settings.foundedYear);
 const activeInstructorsCount = instructors.filter((i) => i.status === 'aktif').length;
+const accreditationLabel = settings.accreditation?.trim() || 'Akreditasi A';
 const waUrl = buildWhatsappLink(
   settings.whatsapp,
   `Halo Admin ${settings.schoolName}, saya ingin mengetahui informasi pendaftaran TA ${settings.academicYear}.`,
 );
+
+const faqSchema =
+  faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.answer,
+          },
+        })),
+      }
+    : undefined;
 
 const readTimeMinutes = (text: string) => Math.max(1, Math.ceil(text.trim().split(/\s+/).length / 180));
 ---
@@ -30,7 +48,8 @@ const readTimeMinutes = (text: string) => Math.max(1, Math.ceil(text.trim().spli
 <PublicLayout
   title="Beranda"
   description={settings.tagline}
-  ogImage="/assets/hero.jpeg"
+  ogImage="/assets/og-image.png"
+  jsonLd={faqSchema}
   transparentHeader={true}
 >
   <!-- =======================================================================
@@ -62,13 +81,13 @@ const readTimeMinutes = (text: string) => Math.max(1, Math.ceil(text.trim().spli
             </span>
             <span class="sm:hidden">
               {settings.ppdbOpen
-                ? `PPDB ${settings.academicYear} • Akreditasi A • Gratis`
-                : `TA ${settings.academicYear} • Akreditasi A`}
+                ? `PPDB ${settings.academicYear} • ${accreditationLabel} • Gratis`
+                : `TA ${settings.academicYear} • ${accreditationLabel}`}
             </span>
             <span class="hidden sm:inline">
               {settings.ppdbOpen
-                ? `PPDB TA ${settings.academicYear} Dibuka • Akreditasi A • 100% Gratis`
-                : `Tahun Ajaran ${settings.academicYear} • Akreditasi A • Resmi`}
+                ? `PPDB TA ${settings.academicYear} Dibuka • ${accreditationLabel} • 100% Gratis`
+                : `Tahun Ajaran ${settings.academicYear} • ${accreditationLabel} • Resmi`}
             </span>
           </div>
 
@@ -450,6 +469,76 @@ const readTimeMinutes = (text: string) => Math.max(1, Math.ceil(text.trim().spli
               </div>
             </article>
           ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- =======================================================================
+       TESTIMONI ALUMNI & WARGA BELAJAR (Tampil Otomatis Jika Terisi di Admin)
+       ======================================================================= -->
+  {testimonials.length > 0 && (
+    <section class="border-y border-line bg-surface py-12 sm:py-16 md:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div data-reveal class="flex flex-col justify-between gap-4 border-b border-line pb-8 md:flex-row md:items-end">
+          <div class="max-w-2xl">
+            <p class="skb-eyebrow">Suara Warga Belajar &amp; Alumni</p>
+            <h2 class="mt-3 font-heading text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+              Kisah Nyata <span class="skb-editorial-italic font-normal text-accent">Tumbuh Bersama SKB</span>
+            </h2>
+          </div>
+          <a href="/profil#testimoni" class="skb-link-underline shrink-0 text-sm font-bold text-accent-soft-ink">
+            Lihat Semua Kisah ({testimonials.length}) →
+          </a>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {testimonials.slice(0, 6).map((item) => {
+            const initials = item.name
+              .split(' ')
+              .slice(0, 2)
+              .map((w) => w[0])
+              .join('')
+              .toUpperCase();
+            return (
+              <figure data-reveal class="skb-card flex flex-col justify-between rounded-2xl p-6">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="rounded-full bg-accent-soft px-3 py-0.5 font-mono text-[10.5px] font-bold text-accent-soft-ink">
+                      {item.programName}
+                    </span>
+                    {item.graduationYear && (
+                      <span class="font-mono text-[11px] font-semibold text-ink-muted tabular-nums">
+                        Angkatan {item.graduationYear}
+                      </span>
+                    )}
+                  </div>
+                  <blockquote class="mt-4 text-sm leading-relaxed text-ink-secondary">
+                    “{item.quote}”
+                  </blockquote>
+                </div>
+
+                <figcaption class="mt-6 flex items-center gap-3 border-t border-line pt-4">
+                  {item.photoUrl ? (
+                    <img
+                      src={item.photoUrl}
+                      alt={item.name}
+                      loading="lazy"
+                      class="h-11 w-11 shrink-0 rounded-full object-cover object-top ring-1 ring-line"
+                    />
+                  ) : (
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-band font-heading text-sm font-extrabold text-on-band">
+                      {initials}
+                    </div>
+                  )}
+                  <div class="min-w-0">
+                    <p class="truncate font-heading text-sm font-bold text-ink">{item.name}</p>
+                    <p class="truncate text-xs text-ink-muted">{item.role}</p>
+                  </div>
+                </figcaption>
+              </figure>
+            );
+          })}
         </div>
       </div>
     </section>

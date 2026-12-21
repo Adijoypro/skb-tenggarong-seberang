@@ -5,19 +5,24 @@ import Navbar from '@/components/Navbar.astro';
 import Footer from '@/components/Footer.astro';
 import { getDb } from '@/lib/db';
 import { isDarkTheme, normalizeThemeId } from '@/lib/themes';
+import { resolveSiteOrigin } from '@/lib/utils';
 import type { SearchItem } from '@/components/SearchModal';
 
 interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
   transparentHeader?: boolean;
 }
 
 const {
   title,
   description,
-  ogImage = '/assets/hero.jpeg',
+  ogImage = '/assets/og-image.png',
+  ogType = 'website',
+  jsonLd,
   transparentHeader = false,
 } = Astro.props;
 
@@ -42,6 +47,41 @@ const defaultDark = isDarkTheme(defaultTheme);
 const fullTitle = `${title} — ${settings.schoolName}`;
 const metaDesc = description || settings.tagline;
 
+const siteOrigin = resolveSiteOrigin(Astro.request, Astro.url, Astro.site);
+const canonicalUrl = `${siteOrigin}${activePath === '/' ? '/' : activePath.replace(/\/$/, '')}`;
+const ogImageUrl = ogImage.startsWith('http')
+  ? ogImage
+  : `${siteOrigin}${ogImage.startsWith('/') ? ogImage : `/${ogImage}`}`;
+
+const orgSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationalOrganization',
+  name: settings.schoolName,
+  alternateName: settings.shortName,
+  url: siteOrigin,
+  logo: `${siteOrigin}/assets/logo-mark.png`,
+  image: `${siteOrigin}/assets/og-image.png`,
+  description: settings.tagline,
+  email: settings.email,
+  telephone: settings.phone,
+  foundingDate: String(settings.foundedYear),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: settings.address,
+    addressLocality: 'Tenggarong Seberang',
+    addressRegion: 'Kalimantan Timur',
+    addressCountry: 'ID',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: -0.4171808,
+    longitude: 117.0677715,
+  },
+  sameAs: [settings.instagramUrl, settings.facebookUrl, settings.youtubeUrl].filter(Boolean),
+};
+
+const structuredDataList = [orgSchema, ...(Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [])];
+
 const searchItems: SearchItem[] = [
   ...programs.map((p) => ({
     title: p.title,
@@ -59,6 +99,7 @@ const searchItems: SearchItem[] = [
   { title: 'Cek Status Pendaftaran', subtitle: 'Pantau verifikasi NIK / Kode PPDB', href: '/cek-status', type: 'halaman' },
   { title: 'Profil & Struktur Lembaga', subtitle: 'Sejarah, Visi Misi & Pendidik', href: '/profil', type: 'halaman' },
   { title: 'Galeri Dokumentasi', subtitle: 'Foto kegiatan & fasilitas', href: '/galeri', type: 'halaman' },
+  { title: 'Pusat Unduhan Dokumen', subtitle: 'Brosur PPDB, formulir & panduan resmi', href: '/informasi#unduhan', type: 'halaman' },
   { title: 'Kontak & Lokasi SKB', subtitle: settings.operatingHours, href: '/informasi', type: 'halaman' },
 ];
 ---
@@ -75,12 +116,28 @@ const searchItems: SearchItem[] = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{fullTitle}</title>
     <meta name="description" content={metaDesc} />
+    <meta name="theme-color" content="#09090b" />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:site_name" content={settings.schoolName} />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={metaDesc} />
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${settings.schoolName} — ${settings.accreditation || 'Terakreditasi A'}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={metaDesc} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <link rel="icon" type="image/png" href="/assets/logo-mark.png" />
+    <link rel="apple-touch-icon" href="/assets/logo-mark.png" />
     <link rel="manifest" href="/manifest.json" />
+    {structuredDataList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

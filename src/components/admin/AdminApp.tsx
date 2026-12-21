@@ -8,6 +8,7 @@ import {
   Image,
   Users,
   CalendarDays,
+  FileDown,
   Inbox,
   Settings,
   LogOut,
@@ -26,6 +27,7 @@ import NewsTab from './NewsTab';
 import ProgramsTab from './ProgramsTab';
 import { GalleryTab, InstructorsTab, MessagesTab } from './PeopleGalleryTabs';
 import CalendarFaqTab from './CalendarFaqTab';
+import DocumentsTestimonialsTab from './DocumentsTestimonialsTab';
 import SettingsTab from './SettingsTab';
 
 type TabId =
@@ -37,6 +39,7 @@ type TabId =
   | 'gallery'
   | 'instructors'
   | 'calendar-faq'
+  | 'docs-testimonials'
   | 'messages'
   | 'settings';
 
@@ -87,6 +90,7 @@ export default function AdminApp({ initialData, adminName, adminEmail }: Props) 
     { id: 'gallery', label: 'Galeri Media', icon: Image },
     { id: 'instructors', label: 'Pamong & Instruktur', icon: Users },
     { id: 'calendar-faq', label: 'Kalender & FAQ', icon: CalendarDays },
+    { id: 'docs-testimonials', label: 'Unduhan & Testimoni', icon: FileDown },
     { id: 'messages', label: 'Pesan Masuk', icon: Inbox, badge: data.stats.unreadMessages },
     { id: 'settings', label: 'Pengaturan & Tema', icon: Settings },
   ];
@@ -295,39 +299,85 @@ export default function AdminApp({ initialData, adminName, adminEmail }: Props) 
                 </button>
               </div>
 
-              <div className="skb-card rounded-2xl p-6">
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="font-heading text-lg font-bold text-ink">Pendaftar PPDB Terbaru</h2>
-                  <button
-                    type="button"
-                    onClick={() => setTab('ppdb')}
-                    className="text-xs font-bold text-accent-soft-ink hover:underline cursor-pointer"
-                  >
-                    Kelola Semua →
-                  </button>
-                </div>
-                <div className="divide-y divide-line">
-                  {data.ppdb.slice(0, 5).map((item) => {
-                    const meta = getPpdbStatusMeta(item.status);
-                    return (
-                      <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                        <div>
-                          <p className="font-semibold text-ink">
-                            {item.fullName}{' '}
-                            <span className="text-xs font-normal text-ink-muted tabular-nums">
-                              ({item.registrationCode})
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div className="skb-card rounded-2xl p-6 lg:col-span-7">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h2 className="font-heading text-lg font-bold text-ink">Pendaftar PPDB Terbaru</h2>
+                    <button
+                      type="button"
+                      onClick={() => setTab('ppdb')}
+                      className="text-xs font-bold text-accent-soft-ink hover:underline cursor-pointer"
+                    >
+                      Kelola Semua →
+                    </button>
+                  </div>
+                  {data.ppdb.length === 0 ? (
+                    <p className="py-8 text-center text-sm text-ink-muted">
+                      Belum ada pendaftar PPDB masuk.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-line">
+                      {data.ppdb.slice(0, 5).map((item) => {
+                        const meta = getPpdbStatusMeta(item.status);
+                        return (
+                          <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                            <div>
+                              <p className="font-semibold text-ink">
+                                {item.fullName}{' '}
+                                <span className="text-xs font-normal text-ink-muted tabular-nums">
+                                  ({item.registrationCode})
+                                </span>
+                              </p>
+                              <p className="text-xs text-ink-muted">
+                                {item.programTitle} • {formatShortDateId(item.createdAt)}
+                              </p>
+                            </div>
+                            <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${meta.badgeClass}`}>
+                              {meta.label}
                             </span>
-                          </p>
-                          <p className="text-xs text-ink-muted">
-                            {item.programTitle} • {formatShortDateId(item.createdAt)}
-                          </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div className="skb-card rounded-2xl p-6 lg:col-span-5">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h2 className="font-heading text-lg font-bold text-ink">Keterisian Kuota Program</h2>
+                    <button
+                      type="button"
+                      onClick={() => setTab('programs')}
+                      className="text-xs font-bold text-accent-soft-ink hover:underline cursor-pointer"
+                    >
+                      Atur Kuota →
+                    </button>
+                  </div>
+                  <div className="space-y-3">
+                    {data.programs.slice(0, 6).map((prog) => {
+                      const pct = prog.quota > 0 ? Math.min(100, Math.round((prog.enrolledCount / prog.quota) * 100)) : 0;
+                      return (
+                        <div key={prog.id} className="space-y-1">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="truncate font-semibold text-ink">{prog.title}</span>
+                            <span className="shrink-0 font-mono text-[11px] text-ink-muted tabular-nums">
+                              {prog.enrolledCount}/{prog.quota}
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
+                            <div
+                              className={`h-full rounded-full ${pct >= 95 ? 'bg-rose-500' : 'bg-accent'}`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
                         </div>
-                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${meta.badgeClass}`}>
-                          {meta.label}
-                        </span>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
+                  <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-xs text-ink-muted">
+                    <span>Dokumen Unduhan: <strong className="text-ink">{data.stats.totalDocuments}</strong></span>
+                    <span>Testimoni: <strong className="text-ink">{data.stats.totalTestimonials}</strong></span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -337,7 +387,7 @@ export default function AdminApp({ initialData, adminName, adminEmail }: Props) 
             <PpdbTab
               items={data.ppdb}
               programs={data.programs}
-              schoolName={data.settings.schoolName}
+              settings={data.settings}
               onRefresh={refreshData}
               onToast={showToast}
             />
@@ -366,6 +416,16 @@ export default function AdminApp({ initialData, adminName, adminEmail }: Props) 
             <CalendarFaqTab
               calendar={data.calendar}
               faqs={data.faqs}
+              onRefresh={refreshData}
+              onToast={showToast}
+            />
+          )}
+
+          {tab === 'docs-testimonials' && (
+            <DocumentsTestimonialsTab
+              documents={data.documents || []}
+              testimonials={data.testimonials || []}
+              programs={data.programs}
               onRefresh={refreshData}
               onToast={showToast}
             />

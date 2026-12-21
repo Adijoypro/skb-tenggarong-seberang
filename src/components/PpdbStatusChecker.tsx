@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Search, Loader2, AlertCircle, FileCheck2 } from 'lucide-react';
+import { Search, Loader2, AlertCircle, FileCheck2, Printer } from 'lucide-react';
 import type { PpdbStatus } from '@/lib/types';
 import { formatDateId, getPpdbStatusMeta } from '@/lib/utils';
+import QrCodeSvg from './QrCodeSvg';
 
 interface StatusResult {
   registrationCode: string;
@@ -59,9 +60,11 @@ export default function PpdbStatusChecker({ initialQuery = '' }: Props) {
     runSearch(query);
   };
 
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://skbtenggarongseberang.vercel.app';
+
   return (
     <div className="space-y-6">
-      <form onSubmit={handleSubmit} className="skb-card rounded-2xl p-6 sm:p-8">
+      <form onSubmit={handleSubmit} className="no-print skb-card rounded-2xl p-6 sm:p-8">
         <label htmlFor="status-query" className="block text-xs font-bold uppercase tracking-wider text-ink-muted">
           Nomor Registrasi atau NIK (16 Digit)
         </label>
@@ -73,7 +76,7 @@ export default function PpdbStatusChecker({ initialQuery = '' }: Props) {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Contoh: PPDB-2026-0001 atau 6402061205040001"
+              placeholder="Contoh: PPDB-2026-0001 atau 16 digit NIK sesuai KTP/KK"
               className="w-full rounded-xl border border-line bg-surface-subtle py-3.5 pl-11 pr-4 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
             />
           </div>
@@ -87,28 +90,7 @@ export default function PpdbStatusChecker({ initialQuery = '' }: Props) {
           </button>
         </div>
         <p className="mt-3 text-xs text-ink-muted">
-          Coba cepat:{' '}
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('PPDB-2026-0001');
-              runSearch('PPDB-2026-0001');
-            }}
-            className="font-bold text-accent-soft-ink underline cursor-pointer"
-          >
-            PPDB-2026-0001
-          </button>{' '}
-          atau{' '}
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('PPDB-2026-0003');
-              runSearch('PPDB-2026-0003');
-            }}
-            className="font-bold text-accent-soft-ink underline cursor-pointer"
-          >
-            PPDB-2026-0003
-          </button>
+          Tip: Anda juga dapat langsung memindai <strong>QR Code</strong> pada Kartu Registrasi Digital menggunakan kamera HP untuk membuka status secara otomatis.
         </p>
       </form>
 
@@ -139,6 +121,7 @@ export default function PpdbStatusChecker({ initialQuery = '' }: Props) {
           {results.map((item) => {
             const meta = getPpdbStatusMeta(item.status);
             const stage = item.status === 'accepted' || item.status === 'rejected' ? 3 : 2;
+            const verifyUrl = `${origin}/cek-status?q=${encodeURIComponent(item.registrationCode)}`;
             return (
               <div key={item.registrationCode} className="skb-card overflow-hidden rounded-2xl">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-subtle px-6 py-4">
@@ -148,9 +131,19 @@ export default function PpdbStatusChecker({ initialQuery = '' }: Props) {
                       {item.registrationCode}
                     </span>
                   </div>
-                  <span className={`rounded-full px-3.5 py-1 text-xs font-bold ${meta.badgeClass}`}>
-                    {meta.label}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className={`rounded-full px-3.5 py-1 text-xs font-bold ${meta.badgeClass}`}>
+                      {meta.label}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="no-print inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-bold text-ink hover:border-accent cursor-pointer"
+                    >
+                      <Printer className="h-3.5 w-3.5" />
+                      Cetak
+                    </button>
+                  </div>
                 </div>
 
                 <div className="p-6 space-y-5">
@@ -179,21 +172,37 @@ export default function PpdbStatusChecker({ initialQuery = '' }: Props) {
                     </div>
                   </div>
 
-                  <p className="text-sm text-ink-secondary">{meta.description}</p>
-                  <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
-                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
-                      <dt className="text-xs text-ink-muted">Nama Pendaftar</dt>
-                      <dd className="mt-0.5 font-bold text-ink">{item.fullName}</dd>
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex-1 space-y-4">
+                      <p className="text-sm text-ink-secondary">{meta.description}</p>
+                      <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+                        <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+                          <dt className="text-xs text-ink-muted">Nama Pendaftar</dt>
+                          <dd className="mt-0.5 font-bold text-ink">{item.fullName}</dd>
+                        </div>
+                        <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+                          <dt className="text-xs text-ink-muted">NIK</dt>
+                          <dd className="mt-0.5 font-semibold text-ink tabular-nums">{item.nikMasked}</dd>
+                        </div>
+                        <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
+                          <dt className="text-xs text-ink-muted">Program Pilihan</dt>
+                          <dd className="mt-0.5 font-bold text-ink">{item.programTitle}</dd>
+                        </div>
+                      </dl>
                     </div>
-                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
-                      <dt className="text-xs text-ink-muted">NIK</dt>
-                      <dd className="mt-0.5 font-semibold text-ink tabular-nums">{item.nikMasked}</dd>
+
+                    <div className="flex flex-col items-center self-center sm:self-start shrink-0">
+                      <QrCodeSvg
+                        value={verifyUrl}
+                        size={104}
+                        label={`QR Status ${item.registrationCode}`}
+                        className="border border-line"
+                      />
+                      <span className="mt-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                        QR Verifikasi
+                      </span>
                     </div>
-                    <div className="rounded-xl border border-line bg-surface-subtle p-3.5">
-                      <dt className="text-xs text-ink-muted">Program Pilihan</dt>
-                      <dd className="mt-0.5 font-bold text-ink">{item.programTitle}</dd>
-                    </div>
-                  </dl>
+                  </div>
 
                   {item.adminNote && (
                     <div className="rounded-xl border border-accent/35 bg-accent-soft p-4 text-sm">

@@ -65,6 +65,8 @@ create table if not exists public.ppdb_registrations (
   program_id uuid references public.programs(id) on delete set null,
   program_title text not null,
   notes text default '',
+  attachment_url text default '',
+  attachment_name text default '',
   status text not null default 'pending' check (status in ('pending', 'revision', 'accepted', 'rejected')),
   admin_note text default '',
   created_at timestamptz not null default now(),
@@ -146,6 +148,33 @@ create table if not exists public.faq_items (
   created_at timestamptz not null default now()
 );
 
+-- 11. Pusat Unduhan Dokumen Publik
+create table if not exists public.public_documents (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  category text not null check (category in ('Brosur PPDB', 'Formulir', 'Kalender & Jadwal', 'Panduan', 'SK & Regulasi')),
+  description text default '',
+  file_url text not null,
+  file_size text default '',
+  published boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- 12. Testimoni Alumni & Warga Belajar
+create table if not exists public.testimonials (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  role text not null,
+  program_name text not null,
+  graduation_year text default '',
+  quote text not null,
+  photo_url text default '',
+  featured boolean not null default false,
+  published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
 -- ============================================================
 -- ROW LEVEL SECURITY (RLS)
 -- Semua operasi tulis & data sensitif lewat Server API (service_role)
@@ -160,6 +189,8 @@ alter table public.instructors enable row level security;
 alter table public.calendar_events enable row level security;
 alter table public.faq_items enable row level security;
 alter table public.contact_messages enable row level security;
+alter table public.public_documents enable row level security;
+alter table public.testimonials enable row level security;
 
 -- Public read-only policies untuk konten publik (aman dijalankan berulang)
 drop policy if exists "Public read settings" on public.site_settings;
@@ -183,11 +214,18 @@ create policy "Public read calendar" on public.calendar_events for select using 
 drop policy if exists "Public read faqs" on public.faq_items;
 create policy "Public read faqs" on public.faq_items for select using (true);
 
+drop policy if exists "Public read published documents" on public.public_documents;
+create policy "Public read published documents" on public.public_documents for select using (published = true);
+
+drop policy if exists "Public read published testimonials" on public.testimonials;
+create policy "Public read published testimonials" on public.testimonials for select using (published = true);
+
 -- Index untuk performa query
 create index if not exists idx_programs_slug on public.programs(slug);
 create index if not exists idx_news_slug on public.news_posts(slug);
 create index if not exists idx_ppdb_code on public.ppdb_registrations(registration_code);
 create index if not exists idx_ppdb_nik on public.ppdb_registrations(nik);
+create index if not exists idx_ppdb_nik_program on public.ppdb_registrations(nik, program_id);
 create index if not exists idx_students_nis on public.students(nis);
 
 -- ============================================================
@@ -203,7 +241,9 @@ grant select on
   public.gallery_items,
   public.instructors,
   public.calendar_events,
-  public.faq_items
+  public.faq_items,
+  public.public_documents,
+  public.testimonials
 to anon, authenticated;
 alter default privileges in schema public grant all on tables to service_role;
 alter default privileges in schema public grant all on sequences to service_role;

@@ -11,9 +11,11 @@ import type {
   NewsPost,
   PpdbRegistration,
   Program,
+  PublicDocument,
   SiteSettings,
   SkbDatabase,
   Student,
+  Testimonial,
 } from '../types';
 import { generateId, slugify } from '../utils';
 import { SEED_DATA } from './seed';
@@ -38,6 +40,8 @@ async function ensureDbFile(): Promise<SkbDatabase> {
       calendar: parsed.calendar ?? SEED_DATA.calendar,
       faqs: parsed.faqs ?? SEED_DATA.faqs,
       messages: parsed.messages ?? SEED_DATA.messages,
+      documents: parsed.documents ?? SEED_DATA.documents,
+      testimonials: parsed.testimonials ?? SEED_DATA.testimonials,
     };
   } catch {
     await fs.mkdir(DATA_DIR, { recursive: true });
@@ -215,12 +219,30 @@ export const localDb = {
 
   async createPpdb(
     input: Omit<PpdbRegistration, 'id' | 'registrationCode' | 'programTitle' | 'status' | 'adminNote' | 'createdAt' | 'updatedAt'>,
+    options?: { allowClosed?: boolean },
   ): Promise<PpdbRegistration> {
     return mutateDb((db) => {
       const program = db.programs.find((p) => p.id === input.programId);
       if (!program) {
-        throw new Error('Program yang dipilih tidak ditemukan');
+        throw new Error('Program yang dipilih tidak ditemukan.');
       }
+      if (!options?.allowClosed && !program.isOpen) {
+        throw new Error(`Pendaftaran untuk program "${program.title}" saat ini sedang ditutup.`);
+      }
+      if (program.quota > 0 && (program.enrolledCount ?? 0) >= program.quota) {
+        throw new Error(
+          `Kuota program "${program.title}" sudah penuh (${program.quota} kursi). Silakan pilih program lain atau hubungi admin SKB.`,
+        );
+      }
+      const duplicate = db.ppdb.find(
+        (item) => item.nik === input.nik && item.programId === input.programId && item.status !== 'rejected',
+      );
+      if (duplicate) {
+        throw new Error(
+          `NIK ini sudah terdaftar pada program "${program.title}" (Kode: ${duplicate.registrationCode}). Silakan pantau status Anda di halaman Cek Status.`,
+        );
+      }
+
       const year = new Date().getFullYear();
       const maxNum = db.ppdb.reduce((acc, item) => {
         const m = item.registrationCode.match(/(\d+)$/);
@@ -230,6 +252,8 @@ export const localDb = {
       const now = new Date().toISOString();
       const entry: PpdbRegistration = {
         ...input,
+        attachmentUrl: input.attachmentUrl || '',
+        attachmentName: input.attachmentName || '',
         id: generateId('ppdb'),
         registrationCode: `PPDB-${year}-${seq}`,
         programTitle: program.title,
@@ -248,13 +272,32 @@ export const localDb = {
     return mutateDb((db) => {
       const idx = db.ppdb.findIndex((p) => p.id === id);
       if (idx === -1) return null;
-      let programTitle = db.ppdb[idx].programTitle;
-      if (input.programId && input.programId !== db.ppdb[idx].programId) {
-        const prog = db.programs.find((p) => p.id === input.programId);
-        if (prog) programTitle = prog.title;
+      const prev = db.ppdb[idx];
+      let programTitle = prev.programTitle;
+      if (input.programId && input.programId !== prev.programId) {
+        const oldProg = db.programs.find((p) => p.id === prev.programId);
+        const newProg = db.programs.find((p) => p.id === input.programId);
+        if (newProg) {
+          programTitle = newProg.title;
+          if (prev.status !== 'rejected') {
+            if (oldProg) oldProg.enrolledCount = Math.max(0, (oldProg.enrolledCount ?? 0) - 1);
+            newProg.enrolledCount = (newProg.enrolledCount ?? 0) + 1;
+          }
+        }
+      }
+      if (input.status && input.status !== prev.status) {
+        const targetProgId = input.programId || prev.programId;
+        const prog = db.programs.find((p) => p.id === targetProgId);
+        if (prog) {
+          if (prev.status !== 'rejected' && input.status === 'rejected') {
+            prog.enrolledCount = Math.max(0, (prog.enrolledCount ?? 0) - 1);
+          } else if (prev.status === 'rejected' && input.status !== 'rejected') {
+            prog.enrolledCount = (prog.enrolledCount ?? 0) + 1;
+          }
+        }
       }
       db.ppdb[idx] = {
-        ...db.ppdb[idx],
+        ...prev,
         ...input,
         id,
         programTitle,
@@ -266,9 +309,14 @@ export const localDb = {
 
   async deletePpdb(id: string): Promise<boolean> {
     return mutateDb((db) => {
-      const before = db.ppdb.length;
+      const target = db.ppdb.find((p) => p.id === id);
+      if (!target) return false;
       db.ppdb = db.ppdb.filter((p) => p.id !== id);
-      return db.ppdb.length < before;
+      if (target.status !== 'rejected') {
+        const prog = db.programs.find((p) => p.id === target.programId);
+        if (prog) prog.enrolledCount = Math.max(0, (prog.enrolledCount ?? 0) - 1);
+      }
+      return true;
     });
   },
 
@@ -513,6 +561,90 @@ export const localDb = {
     });
   },
 
+  // ==================== PUBLIC DOCUMENTS (PUSAT UNDUHAN) ====================
+  async getDocuments(includeUnpublished = false): Promise<PublicDocument[]> {
+    const db = await ensureDbFile();
+    const list = includeUnpublished ? db.documents : db.documents.filter((d) => d.published);
+    return [...list].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+  },
+
+  async createDocument(
+    input: Omit<PublicDocument, 'id' | 'createdAt' | 'updatedAt'>,
+  ): Promise<PublicDocument> {
+    return mutateDb((db) => {
+      const now = new Date().toISOString();
+      const item: PublicDocument = {
+        ...input,
+        id: generateId('doc'),
+        createdAt: now,
+        updatedAt: now,
+      };
+      db.documents.unshift(item);
+      return item;
+    });
+  },
+
+  async updateDocument(id: string, input: Partial<PublicDocument>): Promise<PublicDocument | null> {
+    return mutateDb((db) => {
+      const idx = db.documents.findIndex((d) => d.id === id);
+      if (idx === -1) return null;
+      db.documents[idx] = {
+        ...db.documents[idx],
+        ...input,
+        id,
+        updatedAt: new Date().toISOString(),
+      };
+      return db.documents[idx];
+    });
+  },
+
+  async deleteDocument(id: string): Promise<boolean> {
+    return mutateDb((db) => {
+      const before = db.documents.length;
+      db.documents = db.documents.filter((d) => d.id !== id);
+      return db.documents.length < before;
+    });
+  },
+
+  // ==================== TESTIMONIALS ====================
+  async getTestimonials(includeUnpublished = false): Promise<Testimonial[]> {
+    const db = await ensureDbFile();
+    const list = includeUnpublished ? db.testimonials : db.testimonials.filter((t) => t.published);
+    return [...list].sort((a, b) => {
+      if (a.featured !== b.featured) return a.featured ? -1 : 1;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  },
+
+  async createTestimonial(input: Omit<Testimonial, 'id' | 'createdAt'>): Promise<Testimonial> {
+    return mutateDb((db) => {
+      const item: Testimonial = {
+        ...input,
+        id: generateId('testi'),
+        createdAt: new Date().toISOString(),
+      };
+      db.testimonials.unshift(item);
+      return item;
+    });
+  },
+
+  async updateTestimonial(id: string, input: Partial<Testimonial>): Promise<Testimonial | null> {
+    return mutateDb((db) => {
+      const idx = db.testimonials.findIndex((t) => t.id === id);
+      if (idx === -1) return null;
+      db.testimonials[idx] = { ...db.testimonials[idx], ...input, id };
+      return db.testimonials[idx];
+    });
+  },
+
+  async deleteTestimonial(id: string): Promise<boolean> {
+    return mutateDb((db) => {
+      const before = db.testimonials.length;
+      db.testimonials = db.testimonials.filter((t) => t.id !== id);
+      return db.testimonials.length < before;
+    });
+  },
+
   async getDashboardStats(): Promise<DashboardStats> {
     const db = await ensureDbFile();
     return {
@@ -526,6 +658,8 @@ export const localDb = {
       publishedNews: db.news.filter((n) => n.status === 'published').length,
       totalInstructors: db.instructors.filter((i) => i.status === 'aktif').length,
       totalGallery: db.gallery.length,
+      totalDocuments: db.documents.filter((d) => d.published).length,
+      totalTestimonials: db.testimonials.filter((t) => t.published).length,
       unreadMessages: db.messages.filter((m) => m.status === 'unread').length,
       dataSource: 'local',
     };

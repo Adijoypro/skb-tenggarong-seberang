@@ -94,3 +94,20 @@ export function escapeCsvCell(value: unknown): string {
 export function generateId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
+
+export function resolveSiteOrigin(request: Request, astroUrl: URL, astroSite?: URL): string {
+  const configured = (process.env.PUBLIC_SITE_URL || '').trim();
+  if (configured) return configured.replace(/\/$/, '');
+
+  const fwdProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const fwdHost = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '')
+    .split(',')[0]
+    ?.trim();
+  if (fwdHost && !/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(fwdHost)) {
+    return `${fwdProto || 'https'}://${fwdHost}`.replace(/\/$/, '');
+  }
+  if (astroSite?.origin && !/localhost|127\.0\.0\.1/i.test(astroSite.origin)) {
+    return astroSite.origin.replace(/\/$/, '');
+  }
+  return (astroUrl.origin || 'https://skbtenggarongseberang.vercel.app').replace(/\/$/, '');
+}

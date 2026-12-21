@@ -10,9 +10,11 @@ import type {
   NewsPost,
   PpdbRegistration,
   Program,
+  PublicDocument,
   SiteSettings,
   SkbDatabase,
   Student,
+  Testimonial,
 } from '../types';
 import { slugify } from '../utils';
 import { SEED_DATA } from './seed';
@@ -139,10 +141,41 @@ function mapPpdb(row: Record<string, any>): PpdbRegistration {
     programId: row.program_id,
     programTitle: row.program_title,
     notes: row.notes || '',
+    attachmentUrl: row.attachment_url || '',
+    attachmentName: row.attachment_name || '',
     status: row.status,
     adminNote: row.admin_note || '',
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+  };
+}
+
+function mapDocument(row: Record<string, any>): PublicDocument {
+  return {
+    id: row.id,
+    title: row.title,
+    category: row.category,
+    description: row.description || '',
+    fileUrl: row.file_url,
+    fileSize: row.file_size || '',
+    published: Boolean(row.published),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at || row.created_at,
+  };
+}
+
+function mapTestimonial(row: Record<string, any>): Testimonial {
+  return {
+    id: row.id,
+    name: row.name,
+    role: row.role,
+    programName: row.program_name,
+    graduationYear: row.graduation_year || '',
+    quote: row.quote,
+    photoUrl: row.photo_url || '',
+    featured: Boolean(row.featured),
+    published: Boolean(row.published),
+    createdAt: row.created_at,
   };
 }
 
@@ -247,20 +280,47 @@ export const supabaseDb = {
   },
 
   async getAll(): Promise<SkbDatabase> {
-    const [settings, programs, news, ppdb, students, gallery, instructors, calendar, faqs, messages] =
-      await Promise.all([
-        this.getSettings(),
-        this.getPrograms(),
-        this.getNews(true),
-        this.getPpdbList(),
-        this.getStudents(),
-        this.getGallery(),
-        this.getInstructors(),
-        this.getCalendar(),
-        this.getFaqs(),
-        this.getMessages(),
-      ]);
-    return { settings, programs, news, ppdb, students, gallery, instructors, calendar, faqs, messages };
+    const [
+      settings,
+      programs,
+      news,
+      ppdb,
+      students,
+      gallery,
+      instructors,
+      calendar,
+      faqs,
+      messages,
+      documents,
+      testimonials,
+    ] = await Promise.all([
+      this.getSettings(),
+      this.getPrograms(),
+      this.getNews(true),
+      this.getPpdbList(),
+      this.getStudents(),
+      this.getGallery(),
+      this.getInstructors(),
+      this.getCalendar(),
+      this.getFaqs(),
+      this.getMessages(),
+      this.getDocuments(true),
+      this.getTestimonials(true),
+    ]);
+    return {
+      settings,
+      programs,
+      news,
+      ppdb,
+      students,
+      gallery,
+      instructors,
+      calendar,
+      faqs,
+      messages,
+      documents,
+      testimonials,
+    };
   },
 
   async getPrograms(): Promise<Program[]> {
@@ -446,36 +506,80 @@ export const supabaseDb = {
 
   async createPpdb(
     input: Omit<PpdbRegistration, 'id' | 'registrationCode' | 'programTitle' | 'status' | 'adminNote' | 'createdAt' | 'updatedAt'>,
+    options?: { allowClosed?: boolean },
   ): Promise<PpdbRegistration> {
     const sb = getSupabaseAdmin();
-    const { data: prog } = await sb.from('programs').select('id, title, enrolled_count').eq('id', input.programId).single();
-    if (!prog) throw new Error('Program yang dipilih tidak ditemukan');
+    const { data: prog } = await sb
+      .from('programs')
+      .select('id, title, quota, enrolled_count, is_open')
+      .eq('id', input.programId)
+      .maybeSingle();
+    if (!prog) throw new Error('Program yang dipilih tidak ditemukan.');
+    if (!options?.allowClosed && !prog.is_open) {
+      throw new Error(`Pendaftaran untuk program "${prog.title}" saat ini sedang ditutup.`);
+    }
+    if (prog.quota > 0 && (prog.enrolled_count ?? 0) >= prog.quota) {
+      throw new Error(
+        `Kuota program "${prog.title}" sudah penuh (${prog.quota} kursi). Silakan pilih program lain atau hubungi admin SKB.`,
+      );
+    }
 
-    const { count } = await sb.from('ppdb_registrations').select('*', { count: 'exact', head: true });
+    const { data: existingDup } = await sb
+      .from('ppdb_registrations')
+      .select('registration_code, status')
+      .eq('nik', input.nik)
+      .eq('program_id', prog.id)
+      .neq('status', 'rejected')
+      .limit(1)
+      .maybeSingle();
+    if (existingDup) {
+      throw new Error(
+        `NIK ini sudah terdaftar pada program "${prog.title}" (Kode: ${existingDup.registration_code}). Silakan pantau status Anda di halaman Cek Status.`,
+      );
+    }
+
+    const { data: latestCodes } = await sb
+      .from('ppdb_registrations')
+      .select('registration_code')
+      .order('created_at', { ascending: false })
+      .limit(20);
+    const maxNum = (latestCodes ?? []).reduce((acc, row) => {
+      const m = String(row.registration_code || '').match(/(\d+)$/);
+      return Math.max(acc, m ? parseInt(m[1], 10) : 0);
+    }, 0);
     const year = new Date().getFullYear();
-    const seq = String((count ?? 0) + 1).padStart(4, '0');
+    const seq = String(maxNum + 1).padStart(4, '0');
     const registrationCode = `PPDB-${year}-${seq}`;
 
-    const { data, error } = await sb
-      .from('ppdb_registrations')
-      .insert({
-        registration_code: registrationCode,
-        full_name: input.fullName,
-        nik: input.nik,
-        birth_date: input.birthDate,
-        gender: input.gender,
-        phone: input.phone,
-        email: input.email,
-        address: input.address,
-        last_education: input.lastEducation,
-        program_id: prog.id,
-        program_title: prog.title,
-        notes: input.notes,
-        status: 'pending',
-        admin_note: '',
-      })
-      .select('*')
-      .single();
+    const baseRow: Record<string, any> = {
+      registration_code: registrationCode,
+      full_name: input.fullName,
+      nik: input.nik,
+      birth_date: input.birthDate,
+      gender: input.gender,
+      phone: input.phone,
+      email: input.email,
+      address: input.address,
+      last_education: input.lastEducation,
+      program_id: prog.id,
+      program_title: prog.title,
+      notes: input.notes,
+      status: 'pending',
+      admin_note: '',
+    };
+    if (input.attachmentUrl) {
+      baseRow.attachment_url = input.attachmentUrl;
+      baseRow.attachment_name = input.attachmentName || 'Berkas Pendaftaran';
+    }
+
+    let { data, error } = await sb.from('ppdb_registrations').insert(baseRow).select('*').single();
+    if (error && /attachment_url|attachment_name/i.test(error.message)) {
+      delete baseRow.attachment_url;
+      delete baseRow.attachment_name;
+      const retry = await sb.from('ppdb_registrations').insert(baseRow).select('*').single();
+      data = retry.data;
+      error = retry.error;
+    }
     if (error) throw new Error(error.message);
     await sb
       .from('programs')
@@ -487,6 +591,12 @@ export const supabaseDb = {
 
   async updatePpdb(id: string, input: Partial<PpdbRegistration>): Promise<PpdbRegistration | null> {
     const sb = getSupabaseAdmin();
+    const { data: prev } = await sb
+      .from('ppdb_registrations')
+      .select('program_id, status')
+      .eq('id', id)
+      .maybeSingle();
+
     const payload: Record<string, any> = { updated_at: new Date().toISOString() };
     if (input.status !== undefined) payload.status = input.status;
     if (input.adminNote !== undefined) payload.admin_note = input.adminNote;
@@ -499,6 +609,8 @@ export const supabaseDb = {
     if (input.address !== undefined) payload.address = input.address;
     if (input.lastEducation !== undefined) payload.last_education = input.lastEducation;
     if (input.notes !== undefined) payload.notes = input.notes;
+    if (input.attachmentUrl !== undefined) payload.attachment_url = input.attachmentUrl;
+    if (input.attachmentName !== undefined) payload.attachment_name = input.attachmentName;
     if (input.programId !== undefined) {
       const { data: prog } = await sb.from('programs').select('id, title').eq('id', input.programId).maybeSingle();
       if (prog) {
@@ -506,14 +618,63 @@ export const supabaseDb = {
         payload.program_title = prog.title;
       }
     }
-    const { data, error } = await sb.from('ppdb_registrations').update(payload).eq('id', id).select('*').maybeSingle();
+    let { data, error } = await sb.from('ppdb_registrations').update(payload).eq('id', id).select('*').maybeSingle();
+    if (error && /attachment_url|attachment_name/i.test(error.message)) {
+      delete payload.attachment_url;
+      delete payload.attachment_name;
+      const retry = await sb.from('ppdb_registrations').update(payload).eq('id', id).select('*').maybeSingle();
+      data = retry.data;
+      error = retry.error;
+    }
     if (error) throw new Error(error.message);
+
+    if (prev && input.status && input.status !== prev.status) {
+      const progId = input.programId || prev.program_id;
+      if (progId) {
+        const { data: prog } = await sb.from('programs').select('enrolled_count').eq('id', progId).maybeSingle();
+        if (prog) {
+          const delta =
+            prev.status !== 'rejected' && input.status === 'rejected'
+              ? -1
+              : prev.status === 'rejected' && input.status !== 'rejected'
+                ? 1
+                : 0;
+          if (delta !== 0) {
+            await sb
+              .from('programs')
+              .update({ enrolled_count: Math.max(0, (prog.enrolled_count ?? 0) + delta) })
+              .eq('id', progId);
+            invalidateReadCache('programs');
+          }
+        }
+      }
+    }
+
     return data ? mapPpdb(data) : null;
   },
 
   async deletePpdb(id: string): Promise<boolean> {
     const sb = getSupabaseAdmin();
+    const { data: prev } = await sb
+      .from('ppdb_registrations')
+      .select('program_id, status')
+      .eq('id', id)
+      .maybeSingle();
     const { error } = await sb.from('ppdb_registrations').delete().eq('id', id);
+    if (!error && prev && prev.status !== 'rejected' && prev.program_id) {
+      const { data: prog } = await sb
+        .from('programs')
+        .select('enrolled_count')
+        .eq('id', prev.program_id)
+        .maybeSingle();
+      if (prog) {
+        await sb
+          .from('programs')
+          .update({ enrolled_count: Math.max(0, (prog.enrolled_count ?? 0) - 1) })
+          .eq('id', prev.program_id);
+        invalidateReadCache('programs');
+      }
+    }
     return !error;
   },
 
@@ -814,6 +975,136 @@ export const supabaseDb = {
     return !error;
   },
 
+  // ==================== PUBLIC DOCUMENTS (PUSAT UNDUHAN) ====================
+  async getDocuments(includeUnpublished = false): Promise<PublicDocument[]> {
+    const fetchDocs = async () => {
+      const sb = getSupabaseAdmin();
+      let query = sb.from('public_documents').select('*').order('updated_at', { ascending: false });
+      if (!includeUnpublished) query = query.eq('published', true);
+      const { data, error } = await query;
+      if (error) return [];
+      return (data ?? []).map(mapDocument);
+    };
+    if (!includeUnpublished) return cachedRead('documents:public', fetchDocs);
+    return fetchDocs();
+  },
+
+  async createDocument(
+    input: Omit<PublicDocument, 'id' | 'createdAt' | 'updatedAt'>,
+  ): Promise<PublicDocument> {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from('public_documents')
+      .insert({
+        title: input.title,
+        category: input.category,
+        description: input.description,
+        file_url: input.fileUrl,
+        file_size: input.fileSize,
+        published: input.published,
+      })
+      .select('*')
+      .single();
+    if (error) {
+      if (/relation|does not exist|public_documents/i.test(error.message)) {
+        throw new Error('Tabel public_documents belum dibuat di Supabase. Jalankan skrip migrasi SQL di Supabase SQL Editor.');
+      }
+      throw new Error(error.message);
+    }
+    invalidateReadCache('documents:public');
+    return mapDocument(data);
+  },
+
+  async updateDocument(id: string, input: Partial<PublicDocument>): Promise<PublicDocument | null> {
+    const sb = getSupabaseAdmin();
+    const payload: Record<string, any> = { updated_at: new Date().toISOString() };
+    if (input.title !== undefined) payload.title = input.title;
+    if (input.category !== undefined) payload.category = input.category;
+    if (input.description !== undefined) payload.description = input.description;
+    if (input.fileUrl !== undefined) payload.file_url = input.fileUrl;
+    if (input.fileSize !== undefined) payload.file_size = input.fileSize;
+    if (input.published !== undefined) payload.published = input.published;
+    const { data, error } = await sb.from('public_documents').update(payload).eq('id', id).select('*').maybeSingle();
+    if (error) throw new Error(error.message);
+    invalidateReadCache('documents:public');
+    return data ? mapDocument(data) : null;
+  },
+
+  async deleteDocument(id: string): Promise<boolean> {
+    const sb = getSupabaseAdmin();
+    const { error } = await sb.from('public_documents').delete().eq('id', id);
+    invalidateReadCache('documents:public');
+    return !error;
+  },
+
+  // ==================== TESTIMONIALS ====================
+  async getTestimonials(includeUnpublished = false): Promise<Testimonial[]> {
+    const fetchTestimonials = async () => {
+      const sb = getSupabaseAdmin();
+      let query = sb
+        .from('testimonials')
+        .select('*')
+        .order('featured', { ascending: false })
+        .order('created_at', { ascending: false });
+      if (!includeUnpublished) query = query.eq('published', true);
+      const { data, error } = await query;
+      if (error) return [];
+      return (data ?? []).map(mapTestimonial);
+    };
+    if (!includeUnpublished) return cachedRead('testimonials:public', fetchTestimonials);
+    return fetchTestimonials();
+  },
+
+  async createTestimonial(input: Omit<Testimonial, 'id' | 'createdAt'>): Promise<Testimonial> {
+    const sb = getSupabaseAdmin();
+    const { data, error } = await sb
+      .from('testimonials')
+      .insert({
+        name: input.name,
+        role: input.role,
+        program_name: input.programName,
+        graduation_year: input.graduationYear,
+        quote: input.quote,
+        photo_url: input.photoUrl,
+        featured: input.featured,
+        published: input.published,
+      })
+      .select('*')
+      .single();
+    if (error) {
+      if (/relation|does not exist|testimonials/i.test(error.message)) {
+        throw new Error('Tabel testimonials belum dibuat di Supabase. Jalankan skrip migrasi SQL di Supabase SQL Editor.');
+      }
+      throw new Error(error.message);
+    }
+    invalidateReadCache('testimonials:public');
+    return mapTestimonial(data);
+  },
+
+  async updateTestimonial(id: string, input: Partial<Testimonial>): Promise<Testimonial | null> {
+    const sb = getSupabaseAdmin();
+    const payload: Record<string, any> = {};
+    if (input.name !== undefined) payload.name = input.name;
+    if (input.role !== undefined) payload.role = input.role;
+    if (input.programName !== undefined) payload.program_name = input.programName;
+    if (input.graduationYear !== undefined) payload.graduation_year = input.graduationYear;
+    if (input.quote !== undefined) payload.quote = input.quote;
+    if (input.photoUrl !== undefined) payload.photo_url = input.photoUrl;
+    if (input.featured !== undefined) payload.featured = input.featured;
+    if (input.published !== undefined) payload.published = input.published;
+    const { data, error } = await sb.from('testimonials').update(payload).eq('id', id).select('*').maybeSingle();
+    if (error) throw new Error(error.message);
+    invalidateReadCache('testimonials:public');
+    return data ? mapTestimonial(data) : null;
+  },
+
+  async deleteTestimonial(id: string): Promise<boolean> {
+    const sb = getSupabaseAdmin();
+    const { error } = await sb.from('testimonials').delete().eq('id', id);
+    invalidateReadCache('testimonials:public');
+    return !error;
+  },
+
   async getDashboardStats(): Promise<DashboardStats> {
     const all = await this.getAll();
     return {
@@ -827,6 +1118,8 @@ export const supabaseDb = {
       publishedNews: all.news.filter((n) => n.status === 'published').length,
       totalInstructors: all.instructors.filter((i) => i.status === 'aktif').length,
       totalGallery: all.gallery.length,
+      totalDocuments: all.documents.filter((d) => d.published).length,
+      totalTestimonials: all.testimonials.filter((t) => t.published).length,
       unreadMessages: all.messages.filter((m) => m.status === 'unread').length,
       dataSource: 'supabase',
     };
