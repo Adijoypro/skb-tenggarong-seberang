@@ -220,3 +220,13 @@ select * from (values
   ('Apakah warga yang sudah bekerja bisa ikut belajar di SKB?', 'Bisa. Jadwal pembelajaran di SKB dirancang fleksibel dengan kombinasi tatap muka, tutorial sore, dan penugasan modul mandiri sehingga tetap ramah bagi pekerja maupun ibu rumah tangga.', 5)
 ) as v(question, answer, sort_order)
 where not exists (select 1 from public.faq_items limit 1);
+
+-- 8. Pusat Unduhan Dokumen Publik
+insert into public.public_documents (title, category, description, file_url, file_size, published)
+select * from (values
+  ('Brosur Resmi PPDB SKB TA 2026/2027', 'Brosur PPDB', 'Ringkasan 7 program aktif (Paket A/B/C, Komputer, Menjahit, Tata Boga, PAUD, TBM, Pendidikan Inklusi), biaya gratis APBD/APBN, serta QR Code daftar online.', '/docs/brosur-ppdb-skb-2026-2027.pdf', '407 KB • PDF', true),
+  ('Formulir Pendaftaran PPDB Offline (Siap Cetak A4)', 'Formulir', 'Formulir cetak resmi ber-kop SPNF SKB Tenggarong Seberang bagi warga belajar yang ingin mendaftar langsung di sekretariat.', '/docs/formulir-ppdb-offline-skb.pdf', '138 KB • PDF', true),
+  ('Panduan Syarat Berkas & Alur PPDB Online', 'Panduan', 'Daftar persyaratan berkas lengkap untuk setiap program, panduan upload dokumen digital, dan cara cek status menggunakan QR Code.', '/docs/panduan-syarat-ppdb-skb.pdf', '131 KB • PDF', true),
+  ('Kalender Akademik & Jadwal Layanan TA 2026/2027', 'Kalender & Jadwal', 'Jadwal agenda akademik tahun berjalan, jadwal kelas mingguan seluruh program, kuota peserta, dan jam layanan sekretariat SKB.', '/docs/kalender-akademik-skb-2026-2027.pdf', '130 KB • PDF', true)
+) as v(title, category, description, file_url, file_size, published)
+where not exists (select 1 from public.public_documents limit 1);

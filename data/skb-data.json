@@ -390,5 +390,52 @@
       "sortOrder": 5
     }
   ],
-  "messages": []
+  "messages": [],
+  "documents": [
+    {
+      "id": "doc-brosur-ppdb",
+      "title": "Brosur Resmi PPDB SKB TA 2026/2027",
+      "category": "Brosur PPDB",
+      "description": "Ringkasan 7 program aktif (Paket A/B/C, Komputer, Menjahit, Tata Boga, PAUD, TBM, Pendidikan Inklusi), biaya gratis APBD/APBN, serta QR Code daftar online.",
+      "fileUrl": "/docs/brosur-ppdb-skb-2026-2027.pdf",
+      "fileSize": "407 KB • PDF",
+      "published": true,
+      "createdAt": "2026-12-22T09:00:00.000Z",
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "doc-formulir-offline",
+      "title": "Formulir Pendaftaran PPDB Offline (Siap Cetak A4)",
+      "category": "Formulir",
+      "description": "Formulir cetak resmi ber-kop SPNF SKB Tenggarong Seberang bagi warga belajar yang ingin mendaftar langsung di sekretariat.",
+      "fileUrl": "/docs/formulir-ppdb-offline-skb.pdf",
+      "fileSize": "138 KB • PDF",
+      "published": true,
+      "createdAt": "2026-12-22T09:00:00.000Z",
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "doc-panduan-ppdb",
+      "title": "Panduan Syarat Berkas & Alur PPDB Online",
+      "category": "Panduan",
+      "description": "Daftar persyaratan berkas lengkap untuk setiap program, panduan upload dokumen digital, dan cara cek status menggunakan QR Code.",
+      "fileUrl": "/docs/panduan-syarat-ppdb-skb.pdf",
+      "fileSize": "131 KB • PDF",
+      "published": true,
+      "createdAt": "2026-12-22T09:00:00.000Z",
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    },
+    {
+      "id": "doc-kalender-akademik",
+      "title": "Kalender Akademik & Jadwal Layanan TA 2026/2027",
+      "category": "Kalender & Jadwal",
+      "description": "Jadwal agenda akademik tahun berjalan, jadwal kelas mingguan seluruh program, kuota peserta, dan jam layanan sekretariat SKB.",
+      "fileUrl": "/docs/kalender-akademik-skb-2026-2027.pdf",
+      "fileSize": "130 KB • PDF",
+      "published": true,
+      "createdAt": "2026-12-22T09:00:00.000Z",
+      "updatedAt": "2026-12-22T09:00:00.000Z"
+    }
+  ],
+  "testimonials": []
 }
