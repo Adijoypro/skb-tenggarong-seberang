@@ -41,6 +41,9 @@ export interface SiteSettings {
   foundedYear: number;
   activeLearnersCount: number;
   defaultTheme: ThemeId;
+  telegramBotToken?: string;
+  telegramChatId?: string;
+  googleSiteVerification?: string;
 }
 
 export interface Program {
@@ -135,6 +138,8 @@ export interface Student {
   programTitle: string;
   cohortYear: string;
   status: StudentStatus;
+  certificateNumber: string;
+  graduationDate: string;
   notes: string;
   createdAt: string;
   updatedAt: string;

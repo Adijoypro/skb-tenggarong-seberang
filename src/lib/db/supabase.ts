@@ -191,6 +191,8 @@ function mapStudent(row: Record<string, any>): Student {
     programTitle: row.program_title,
     cohortYear: row.cohort_year,
     status: row.status,
+    certificateNumber: row.certificate_number || '',
+    graduationDate: row.graduation_date || '',
     notes: row.notes || '',
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -686,24 +688,53 @@ export const supabaseDb = {
     return (data ?? []).map(mapStudent);
   },
 
+  async findStudentByCertificateOrNis(query: string): Promise<Student[]> {
+    const sb = getSupabaseAdmin();
+    const clean = query.trim();
+    if (!clean) return [];
+    let { data, error } = await sb
+      .from('students')
+      .select('*')
+      .or(`nis.ilike.${clean},certificate_number.ilike.${clean}`)
+      .order('created_at', { ascending: false });
+    if (error && /certificate_number/i.test(error.message)) {
+      const retry = await sb
+        .from('students')
+        .select('*')
+        .ilike('nis', clean)
+        .order('created_at', { ascending: false });
+      data = retry.data;
+      error = retry.error;
+    }
+    if (error) return [];
+    return (data ?? []).map(mapStudent);
+  },
+
   async createStudent(input: Omit<Student, 'id' | 'createdAt' | 'updatedAt'>): Promise<Student> {
     const sb = getSupabaseAdmin();
-    const { data, error } = await sb
-      .from('students')
-      .insert({
-        nis: input.nis,
-        full_name: input.fullName,
-        nik: input.nik,
-        gender: input.gender,
-        phone: input.phone,
-        program_id: input.programId || null,
-        program_title: input.programTitle,
-        cohort_year: input.cohortYear,
-        status: input.status,
-        notes: input.notes,
-      })
-      .select('*')
-      .single();
+    const row: Record<string, any> = {
+      nis: input.nis,
+      full_name: input.fullName,
+      nik: input.nik,
+      gender: input.gender,
+      phone: input.phone,
+      program_id: input.programId || null,
+      program_title: input.programTitle,
+      cohort_year: input.cohortYear,
+      status: input.status,
+      notes: input.notes,
+    };
+    if (input.certificateNumber) row.certificate_number = input.certificateNumber;
+    if (input.graduationDate) row.graduation_date = input.graduationDate;
+
+    let { data, error } = await sb.from('students').insert(row).select('*').single();
+    if (error && /certificate_number|graduation_date/i.test(error.message)) {
+      delete row.certificate_number;
+      delete row.graduation_date;
+      const retry = await sb.from('students').insert(row).select('*').single();
+      data = retry.data;
+      error = retry.error;
+    }
     if (error) throw new Error(error.message);
     return mapStudent(data);
   },
@@ -720,8 +751,18 @@ export const supabaseDb = {
     if (input.programTitle !== undefined) payload.program_title = input.programTitle;
     if (input.cohortYear !== undefined) payload.cohort_year = input.cohortYear;
     if (input.status !== undefined) payload.status = input.status;
+    if (input.certificateNumber !== undefined) payload.certificate_number = input.certificateNumber;
+    if (input.graduationDate !== undefined) payload.graduation_date = input.graduationDate;
     if (input.notes !== undefined) payload.notes = input.notes;
-    const { data, error } = await sb.from('students').update(payload).eq('id', id).select('*').maybeSingle();
+
+    let { data, error } = await sb.from('students').update(payload).eq('id', id).select('*').maybeSingle();
+    if (error && /certificate_number|graduation_date/i.test(error.message)) {
+      delete payload.certificate_number;
+      delete payload.graduation_date;
+      const retry = await sb.from('students').update(payload).eq('id', id).select('*').maybeSingle();
+      data = retry.data;
+      error = retry.error;
+    }
     if (error) throw new Error(error.message);
     return data ? mapStudent(data) : null;
   },
@@ -749,6 +790,8 @@ export const supabaseDb = {
       programTitle: reg.program_title,
       cohortYear: year,
       status: 'aktif',
+      certificateNumber: '',
+      graduationDate: '',
       notes: `Dipromosikan dari PPDB ${reg.registration_code}`,
     });
     await sb.from('ppdb_registrations').update({ status: 'accepted' }).eq('id', ppdbId);

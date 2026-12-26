@@ -397,6 +397,7 @@ export default function AdminApp({ initialData, adminName, adminEmail }: Props) 
             <StudentsTab
               items={data.students}
               programs={data.programs}
+              settings={data.settings}
               onRefresh={refreshData}
               onToast={showToast}
             />

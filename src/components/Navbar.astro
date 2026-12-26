@@ -35,7 +35,7 @@ const isActive = (href: string) => {
   return activePath.startsWith(href);
 };
 
-const isDrawerRoute = ['/profil', '/berita', '/galeri', '/informasi', '/unduhan', '/cek-status'].some((p) =>
+const isDrawerRoute = ['/profil', '/berita', '/galeri', '/informasi', '/unduhan', '/verifikasi', '/cek-status'].some((p) =>
   activePath.startsWith(p),
 );
 ---
@@ -216,7 +216,8 @@ const isDrawerRoute = ['/profil', '/berita', '/galeri', '/informasi', '/unduhan'
       <a href="/unduhan" data-astro-prefetch="viewport" class="touch-manipulation rounded-xl border border-line bg-surface-subtle px-4 py-3 text-ink active:scale-[0.97] transition-transform">Pusat Unduhan</a>
       <a href="/informasi" data-astro-prefetch="viewport" class="touch-manipulation rounded-xl border border-line bg-surface-subtle px-4 py-3 text-ink active:scale-[0.97] transition-transform">Kontak & Lokasi</a>
       <a href="/cek-status" data-astro-prefetch="tap" class="touch-manipulation rounded-xl border border-accent/35 bg-accent-soft px-4 py-3 text-accent-soft-ink active:scale-[0.97] transition-transform">Cek Status PPDB</a>
-      <a href="/login" data-astro-prefetch="tap" class="col-span-2 touch-manipulation rounded-xl border border-line bg-surface-subtle px-4 py-2.5 text-center text-xs font-bold text-ink-secondary active:scale-[0.97] transition-transform">Masuk Portal Admin →</a>
+      <a href="/verifikasi" data-astro-prefetch="tap" class="touch-manipulation rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-emerald-700 dark:text-emerald-300 active:scale-[0.97] transition-transform">Verifikasi Sertifikat</a>
+      <a href="/login" data-astro-prefetch="tap" class="touch-manipulation rounded-xl border border-line bg-surface-subtle px-4 py-3 text-ink active:scale-[0.97] transition-transform">Portal Admin</a>
     </div>
   </div>
 </div>

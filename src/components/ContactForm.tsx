@@ -17,6 +17,7 @@ export default function ContactForm() {
     phone: '',
     subject: SUBJECTS[0],
     message: '',
+    website: '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -37,7 +38,7 @@ export default function ContactForm() {
         setError(data.error || 'Gagal mengirim pesan.');
       } else {
         setSuccess(true);
-        setForm({ name: '', email: '', phone: '', subject: SUBJECTS[0], message: '' });
+        setForm({ name: '', email: '', phone: '', subject: SUBJECTS[0], message: '', website: '' });
       }
     } catch {
       setError('Gagal terhubung ke server.');
@@ -67,6 +68,17 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      {/* Invisible anti-bot honeypot field */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={form.website}
+        onChange={(e) => setForm({ ...form, website: e.target.value })}
+        className="sr-only"
+      />
       {error && (
         <div className="flex items-start gap-2 rounded-xl border border-rose-400/50 bg-rose-500/15 px-4 py-3 text-sm text-rose-100">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />

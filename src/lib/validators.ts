@@ -50,6 +50,8 @@ export const studentUpsertSchema = z.object({
   programTitle: z.string().trim().min(2, 'Program wajib diisi').max(140),
   cohortYear: z.string().trim().min(4, 'Tahun angkatan wajib diisi').max(10),
   status: z.enum(['aktif', 'lulus', 'cuti', 'nonaktif']).default('aktif'),
+  certificateNumber: z.string().trim().max(80).optional().default(''),
+  graduationDate: z.string().trim().max(30).optional().default(''),
   notes: z.string().trim().max(400).optional().default(''),
 });
 
@@ -182,6 +184,9 @@ export const settingsUpdateSchema = z.object({
     .enum(['flagship', 'obsidian', 'champagne', 'emerald', 'editorial', 'midnight', 'heritage'])
     .default('flagship')
     .transform((v) => normalizeThemeId(v)),
+  telegramBotToken: z.string().trim().max(160).optional().default(''),
+  telegramChatId: z.string().trim().max(80).optional().default(''),
+  googleSiteVerification: z.string().trim().max(160).optional().default(''),
 });
 
 export const loginSchema = z.object({

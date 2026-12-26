@@ -42,6 +42,9 @@ export const SEED_DATA: SkbDatabase = {
     foundedYear: 2005,
     activeLearnersCount: 520,
     defaultTheme: 'flagship',
+    telegramBotToken: '',
+    telegramChatId: '',
+    googleSiteVerification: '',
   },
   programs: [
     {

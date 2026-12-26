@@ -1,0 +1,29 @@
+---
+import PublicLayout from '@/layouts/PublicLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import CertificateVerifier from '@/components/CertificateVerifier';
+import { getDb } from '@/lib/db';
+
+const settings = await getDb().getSettings();
+const initialQuery = Astro.url.searchParams.get('q') || '';
+---
+
+<PublicLayout
+  title="Verifikasi Sertifikat & Lulusan"
+  description={`Cek keaslian sertifikat pelatihan vokasi, surat keterangan lulus, dan status warga belajar resmi ${settings.schoolName}.`}
+  transparentHeader={true}
+>
+  <PageHero
+    eyebrow={`Validasi Resmi • ${settings.accreditation || 'Akreditasi A'}`}
+    titlePrefix="Verifikasi"
+    titleAccent="Sertifikat & Lulusan"
+    description="Periksa keaslian sertifikat kursus vokasi, status kelulusan kesetaraan, atau keanggotaan warga belajar menggunakan Nomor Sertifikat, NIS, maupun pindai QR Code."
+    compact={true}
+    ctaHref="/program"
+    ctaLabel="Lihat Program SKB →"
+  />
+
+  <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+    <CertificateVerifier initialQuery={initialQuery} client:load />
+  </section>
+</PublicLayout>

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Save, Check, Palette } from 'lucide-react';
+import { Save, Check, Palette, Bell, Send, Globe } from 'lucide-react';
 import { THEME_PRESETS, isDarkTheme, normalizeThemeId, type ThemeId } from '@/lib/themes';
 import type { SiteSettings } from '@/lib/types';
 
@@ -17,10 +17,35 @@ export default function SettingsTab({ settings, onRefresh, onToast }: Props) {
     history: settings.history ?? '',
     vision: settings.vision ?? '',
     missions: Array.isArray(settings.missions) ? settings.missions : [],
+    telegramBotToken: settings.telegramBotToken ?? '',
+    telegramChatId: settings.telegramChatId ?? '',
+    googleSiteVerification: settings.googleSiteVerification ?? '',
     defaultTheme: normalizeThemeId(settings.defaultTheme),
   });
   const [missionsText, setMissionsText] = useState((settings.missions ?? []).join('\n'));
   const [saving, setSaving] = useState(false);
+  const [testingTelegram, setTestingTelegram] = useState(false);
+
+  const handleTestTelegram = async () => {
+    setTestingTelegram(true);
+    try {
+      const res = await fetch('/api/admin/telegram/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          botToken: form.telegramBotToken || '',
+          chatId: form.telegramChatId || '',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Tes Telegram gagal');
+      onToast(data.message || 'Pesan tes terkirim ke Telegram!');
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Gagal mengirim tes Telegram.', 'error');
+    } finally {
+      setTestingTelegram(false);
+    }
+  };
 
   const previewTheme = (id: ThemeId) => {
     const dark = isDarkTheme(id);
@@ -447,6 +472,72 @@ export default function SettingsTab({ settings, onRefresh, onToast }: Props) {
               />
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Notifikasi Telegram Admin & Integrasi Google Search Console */}
+      <div className="skb-card rounded-2xl p-6 space-y-5 text-sm">
+        <div className="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-center">
+          <div>
+            <h3 className="inline-flex items-center gap-2 font-heading text-lg font-bold text-ink">
+              <Bell className="h-5 w-5 text-accent" />
+              Notifikasi Instan Telegram Admin (Gratis)
+            </h3>
+            <p className="mt-0.5 text-xs text-ink-muted">
+              Terima notifikasi langsung di HP Telegram setiap ada pendaftar PPDB baru atau pesan kontak masuk.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleTestTelegram}
+            disabled={testingTelegram}
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-accent/40 bg-accent-soft px-3.5 text-xs font-extrabold text-accent-soft-ink hover:bg-accent hover:text-accent-ink disabled:opacity-60 transition-colors cursor-pointer"
+          >
+            <Send className="h-3.5 w-3.5" />
+            {testingTelegram ? 'Mengirim Tes...' : 'Kirim Tes Notif'}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Telegram Bot Token (dari @BotFather)</label>
+            <input
+              type="password"
+              autoComplete="off"
+              value={form.telegramBotToken || ''}
+              onChange={(e) => setForm({ ...form, telegramBotToken: e.target.value })}
+              placeholder="Contoh: 7123456789:AAH..."
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 font-mono text-xs text-ink"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-ink-muted">Telegram Chat ID / Group ID</label>
+            <input
+              type="text"
+              value={form.telegramChatId || ''}
+              onChange={(e) => setForm({ ...form, telegramChatId: e.target.value })}
+              placeholder="Contoh: 123456789 atau -100..."
+              className="mt-1 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 font-mono text-xs text-ink tabular-nums"
+            />
+          </div>
+        </div>
+
+        <p className="rounded-xl bg-surface-subtle px-3.5 py-2.5 text-xs leading-relaxed text-ink-secondary">
+          <strong>Cara setup 1 menit:</strong> (1) Chat <code>@BotFather</code> di Telegram → ketik <code>/newbot</code> untuk dapat <strong>Bot Token</strong>. (2) Klik <strong>Start</strong> di bot baru kamu, lalu cek Chat ID lewat <code>@userinfobot</code>. (3) Tempel keduanya di atas → klik <strong>Kirim Tes Notif</strong> → klik <strong>Simpan Pengaturan</strong>.
+        </p>
+
+        <div className="border-t border-line pt-4">
+          <label className="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-ink-muted">
+            <Globe className="h-3.5 w-3.5 text-accent" />
+            Kode Verifikasi Google Search Console (Opsional)
+          </label>
+          <input
+            type="text"
+            value={form.googleSiteVerification || ''}
+            onChange={(e) => setForm({ ...form, googleSiteVerification: e.target.value })}
+            placeholder="Tempel nilai content=&quot;...&quot; dari Google Search Console (tag HTML)"
+            className="mt-1.5 w-full rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 font-mono text-xs text-ink"
+          />
         </div>
       </div>
     </form>

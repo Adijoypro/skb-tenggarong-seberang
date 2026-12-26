@@ -106,6 +106,7 @@ const searchItems: SearchItem[] = [
   })),
   { title: 'Pendaftaran PPDB Online', subtitle: settings.ppdbPeriod, href: '/ppdb', type: 'halaman' },
   { title: 'Cek Status Pendaftaran', subtitle: 'Pantau verifikasi NIK / Kode PPDB', href: '/cek-status', type: 'halaman' },
+  { title: 'Verifikasi Sertifikat & Lulusan', subtitle: 'Cek keaslian sertifikat / NIS via QR', href: '/verifikasi', type: 'halaman' },
   { title: 'Profil & Struktur Lembaga', subtitle: 'Sejarah, Visi Misi & Pendidik', href: '/profil', type: 'halaman' },
   { title: 'Galeri Dokumentasi', subtitle: 'Foto kegiatan & fasilitas', href: '/galeri', type: 'halaman' },
   { title: 'Pusat Unduhan Dokumen', subtitle: 'Brosur PPDB, formulir & panduan resmi', href: '/informasi#unduhan', type: 'halaman' },
@@ -126,6 +127,9 @@ const searchItems: SearchItem[] = [
     <title>{fullTitle}</title>
     <meta name="description" content={metaDesc} />
     <meta name="theme-color" content="#09090b" />
+    {settings.googleSiteVerification && (
+      <meta name="google-site-verification" content={settings.googleSiteVerification} />
+    )}
     <link rel="canonical" href={canonicalUrl} />
     <meta property="og:site_name" content={settings.schoolName} />
     <meta property="og:locale" content="id_ID" />

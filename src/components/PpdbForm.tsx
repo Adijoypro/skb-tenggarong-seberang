@@ -60,6 +60,7 @@ export default function PpdbForm({
     notes: '',
     attachmentUrl: '',
     attachmentName: '',
+    website: '',
   });
   const [uploadingFile, setUploadingFile] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -307,6 +308,17 @@ export default function PpdbForm({
 
   return (
     <form onSubmit={handleSubmit} className="skb-card rounded-2xl p-6 sm:p-8 space-y-6">
+      {/* Invisible anti-bot honeypot field */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={form.website}
+        onChange={(e) => setForm({ ...form, website: e.target.value })}
+        className="sr-only"
+      />
       <div className="border-b border-line pb-5">
         <p className="skb-eyebrow">Formulir Pendaftaran Resmi</p>
         <h3 className="mt-2 font-heading text-2xl font-extrabold text-ink">Data Calon Warga Belajar</h3>

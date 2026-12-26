@@ -123,6 +123,8 @@ create table if not exists public.students (
   program_title text not null,
   cohort_year text not null,
   status text not null default 'aktif' check (status in ('aktif', 'lulus', 'cuti', 'nonaktif')),
+  certificate_number text default '',
+  graduation_date text default '',
   notes text default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -227,6 +229,7 @@ create index if not exists idx_ppdb_code on public.ppdb_registrations(registrati
 create index if not exists idx_ppdb_nik on public.ppdb_registrations(nik);
 create index if not exists idx_ppdb_nik_program on public.ppdb_registrations(nik, program_id);
 create index if not exists idx_students_nis on public.students(nis);
+create index if not exists idx_students_cert on public.students(certificate_number);
 
 -- ============================================================
 -- HAK AKSES SCHEMA & TABEL (Wajib untuk Supabase PostgreSQL terbaru)

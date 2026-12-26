@@ -323,14 +323,49 @@ export const localDb = {
   // ==================== STUDENTS & ALUMNI ====================
   async getStudents(): Promise<Student[]> {
     const db = await ensureDbFile();
-    return [...db.students].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return [...db.students]
+      .map((s) => ({
+        ...s,
+        certificateNumber: s.certificateNumber || '',
+        graduationDate: s.graduationDate || '',
+      }))
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  },
+
+  async findStudentByCertificateOrNis(query: string): Promise<Student[]> {
+    const db = await ensureDbFile();
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return db.students
+      .map((s) => ({
+        ...s,
+        certificateNumber: s.certificateNumber || '',
+        graduationDate: s.graduationDate || '',
+      }))
+      .filter(
+        (s) =>
+          s.nis.toLowerCase() === q ||
+          (s.certificateNumber && s.certificateNumber.toLowerCase() === q),
+      );
   },
 
   async createStudent(input: Omit<Student, 'id' | 'createdAt' | 'updatedAt'>): Promise<Student> {
     return mutateDb((db) => {
+      if (input.certificateNumber) {
+        const dup = db.students.find(
+          (s) =>
+            s.certificateNumber &&
+            s.certificateNumber.toLowerCase() === input.certificateNumber.toLowerCase(),
+        );
+        if (dup) {
+          throw new Error(`Nomor sertifikat "${input.certificateNumber}" sudah digunakan oleh ${dup.fullName}.`);
+        }
+      }
       const now = new Date().toISOString();
       const item: Student = {
         ...input,
+        certificateNumber: input.certificateNumber || '',
+        graduationDate: input.graduationDate || '',
         id: generateId('std'),
         createdAt: now,
         updatedAt: now,
@@ -344,6 +379,17 @@ export const localDb = {
     return mutateDb((db) => {
       const idx = db.students.findIndex((s) => s.id === id);
       if (idx === -1) return null;
+      if (input.certificateNumber) {
+        const dup = db.students.find(
+          (s) =>
+            s.id !== id &&
+            s.certificateNumber &&
+            s.certificateNumber.toLowerCase() === input.certificateNumber!.toLowerCase(),
+        );
+        if (dup) {
+          throw new Error(`Nomor sertifikat "${input.certificateNumber}" sudah digunakan oleh ${dup.fullName}.`);
+        }
+      }
       db.students[idx] = {
         ...db.students[idx],
         ...input,
@@ -383,6 +429,8 @@ export const localDb = {
         programTitle: reg.programTitle,
         cohortYear: year,
         status: 'aktif',
+        certificateNumber: '',
+        graduationDate: '',
         notes: `Dipromosikan dari PPDB ${reg.registrationCode}`,
         createdAt: now,
         updatedAt: now,

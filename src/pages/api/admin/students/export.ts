@@ -8,9 +8,23 @@ export const GET: APIRoute = async ({ cookies }) => {
   if ('response' in guard) return guard.response;
 
   const list = await getDb().getStudents();
-  const headers = ['NIS', 'Nama Lengkap', 'NIK', 'L/P', 'WhatsApp', 'Program', 'Angkatan', 'Status', 'Catatan'];
+  const headers = [
+    'NIS',
+    'Nomor Sertifikat',
+    'Tanggal Lulus',
+    'Nama Lengkap',
+    'NIK',
+    'L/P',
+    'WhatsApp',
+    'Program',
+    'Angkatan',
+    'Status',
+    'Catatan',
+  ];
   const rows = list.map((s) => [
     s.nis,
+    s.certificateNumber || '',
+    s.graduationDate || '',
     s.fullName,
     s.nik ? `'${s.nik}` : '',
     s.gender,
